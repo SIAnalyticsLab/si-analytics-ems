@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SI Analytics — Enterprise Management System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ============================================================
+   SI Analytics EMS — Design System
+   ============================================================ */
+:root {
+  --navy:       #0D1B3E;
+  --navy-mid:   #162550;
+  --navy-light: #1E3265;
+  --teal:       #1A9B8C;
+  --teal-light: #22C2B0;
+  --teal-dim:   #147A6E;
+  --white:      #FFFFFF;
+  --bg:         #F4F6FA;
+  --bg-card:    #FFFFFF;
+  --border:     #D8DEE8;
+  --text:       #1C2A3A;
+  --text-mid:   #4A5568;
+  --text-muted: #8896A8;
+  --green:      #1A8C5A;
+  --green-bg:   #E6F7F1;
+  --red:        #C0392B;
+  --red-bg:     #FDECEA;
+  --amber:      #B7791F;
+  --amber-bg:   #FEF3CD;
+  --blue-bg:    #EBF4FD;
+  --sidebar-w:  240px;
+  --header-h:   60px;
+  --radius:     8px;
+  --shadow:     0 2px 8px rgba(13,27,62,.08);
+  --shadow-md:  0 4px 16px rgba(13,27,62,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;color:var(--text);background:var(--bg)}
+
+/* ── LAYOUT ── */
+#app{display:flex;height:100vh;overflow:hidden}
+#sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;transition:transform .25s}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#header{height:var(--header-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0;box-shadow:var(--shadow)}
+#content{flex:1;overflow-y:auto;padding:28px}
+
+/* ── SIDEBAR ── */
+.sb-brand{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-brand img{height:38px;object-fit:contain;display:block}
+.sb-brand-name{color:var(--white);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:8px;opacity:.65}
+.sb-section{padding:12px 0}
+.sb-label{color:rgba(255,255,255,.4);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 20px 4px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 20px;color:rgba(255,255,255,.75);cursor:pointer;border-left:3px solid transparent;transition:all .15s;font-size:13px}
+.sb-item:hover{background:rgba(255,255,255,.06);color:var(--white)}
+.sb-item.active{background:rgba(26,155,140,.15);border-left-color:var(--teal);color:var(--white)}
+.sb-item svg{flex-shrink:0;opacity:.8}
+.sb-badge{margin-left:auto;background:var(--teal);color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:2px 7px}
+
+/* ── HEADER ── */
+.hdr-menu{background:none;border:none;cursor:pointer;padding:4px;display:none;color:var(--navy)}
+.hdr-title{font-size:16px;font-weight:700;color:var(--navy);flex:1}
+.hdr-right{display:flex;align-items:center;gap:14px}
+.hdr-search{border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:13px;width:220px;outline:none;transition:border .15s}
+.hdr-search:focus{border-color:var(--teal)}
+.hdr-pill{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:5px 14px;font-size:12px;cursor:pointer}
+.hdr-pill .avatar{width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.hdr-notif{position:relative;cursor:pointer;padding:4px}
+.notif-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1px solid #fff}
+
+/* ── TYPOGRAPHY ── */
+.page-title{font-size:22px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.page-sub{color:var(--text-muted);font-size:13px;margin-bottom:24px}
+h3{font-size:15px;font-weight:600;color:var(--navy)}
+h4{font-size:13px;font-weight:600;color:var(--navy)}
+
+/* ── CARDS ── */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card-sm{padding:16px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.kpi{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--teal)}
+.kpi.red::before{background:var(--red)}
+.kpi.amber::before{background:var(--amber)}
+.kpi.navy::before{background:var(--navy)}
+.kpi-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.kpi-value{font-size:26px;font-weight:700;color:var(--navy);line-height:1}
+.kpi-sub{font-size:11px;color:var(--text-muted);margin-top:6px}
+.kpi-trend{font-size:11px;font-weight:600;margin-top:4px}
+.kpi-trend.up{color:var(--green)}
+.kpi-trend.dn{color:var(--red)}
+
+/* ── GRID LAYOUTS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px}
+.grid-3-1{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px}
+
+/* ── TABLES ── */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--navy);color:rgba(255,255,255,.9);font-weight:600;padding:11px 14px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg)}
+tbody td{padding:11px 14px;vertical-align:middle}
+.tbl-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sort-btn{cursor:pointer;user-select:none}
+.sort-btn::after{content:' ↕';opacity:.4;font-size:10px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-amber{background:var(--amber-bg);color:var(--amber)}
+.badge-blue{background:var(--blue-bg);color:#2563EB}
+.badge-navy{background:#EEF1F8;color:var(--navy)}
+.badge-teal{background:#E0F4F2;color:var(--teal-dim)}
+.badge-grey{background:#EEF1F6;color:var(--text-muted)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-dim)}
+.btn-secondary{background:var(--navy);color:#fff}
+.btn-secondary:hover{background:var(--navy-light)}
+.btn-ghost{background:transparent;color:var(--navy);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid #F5C6C2}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-xs{padding:3px 9px;font-size:11px}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12px;font-weight:600;color:var(--text-mid)}
+input,select,textarea{border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:13px;color:var(--text);outline:none;transition:border .15s;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+textarea{resize:vertical;min-height:80px}
+.field-hint{font-size:11px;color:var(--text-muted)}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:10px;width:100%;max-width:680px;max-height:90vh;display:flex;flex-direction:column;box-shadow:var(--shadow-md)}
+.modal-hdr{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-hdr h3{font-size:16px}
+.modal-body{padding:24px;overflow-y:auto;flex:1}
+.modal-ftr{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.close-btn{background:none;border:none;cursor:pointer;font-size:20px;color:var(--text-muted);line-height:1}
+.hidden{display:none!important}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--border);margin-bottom:20px}
+.tab{padding:10px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.tab:hover{color:var(--navy)}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+
+/* ── FILTERS BAR ── */
+.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px}
+.filters select,.filters input{width:auto;min-width:130px;padding:6px 10px;font-size:12px}
+.filters label{font-size:12px;font-weight:600;color:var(--text-mid);margin-right:2px}
+
+/* ── SECTIONS ── */
+.section{margin-bottom:28px}
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:14px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px}
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+
+/* ── PROGRESS ── */
+.progress-bar{background:var(--border);border-radius:4px;height:6px;overflow:hidden}
+.progress-fill{height:100%;background:var(--teal);border-radius:4px;transition:width .3s}
+.progress-fill.amber{background:var(--amber)}
+.progress-fill.red{background:var(--red)}
+
+/* ── STATUS CHIP ── */
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+
+/* ── TOAST ── */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--navy);color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow-md);animation:slideUp .25s ease}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.toast.warning{background:var(--amber)}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.empty svg{opacity:.3;margin-bottom:12px}
+.empty p{font-size:14px}
+
+/* ── CHART CONTAINERS ── */
+.chart-wrap{position:relative;height:240px}
+.chart-wrap-sm{position:relative;height:180px}
+
+/* ── LOGIN SCREEN ── */
+#login-screen{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:2000}
+.login-card{background:#fff;border-radius:12px;padding:40px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-logo{text-align:center;margin-bottom:24px}
+.login-logo img{height:50px;object-fit:contain}
+.login-title{font-size:20px;font-weight:700;color:var(--navy);text-align:center;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--text-muted);text-align:center;margin-bottom:28px}
+.login-form .form-group{margin-bottom:16px}
+.login-btn{width:100%;padding:12px;font-size:14px;margin-top:8px}
+.login-roles{margin-top:24px;padding:16px;background:var(--bg);border-radius:8px}
+.login-roles p{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.role-chips{display:flex;flex-wrap:wrap;gap:6px}
+.role-chip{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--text-mid);transition:all .15s}
+.role-chip:hover,.role-chip.sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+.demo-note{font-size:11px;color:var(--text-muted);text-align:center;margin-top:16px}
+.supabase-banner{background:rgba(26,155,140,.1);border:1px solid rgba(26,155,140,.3);border-radius:6px;padding:10px 14px;margin-top:16px;font-size:11px;color:var(--teal-dim)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .grid-2,.grid-3,.grid-3-1{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  #sidebar{position:fixed;top:0;bottom:0;left:0;z-index:500;transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  .hdr-menu{display:block}
+  .hdr-search{width:160px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  #content{padding:16px}
+}
+@media(max-width:480px){
+  .kpi-grid{grid-template-columns:1fr}
+  .hdr-search{display:none}
+}
+@media print{
+  #sidebar,#header,.no-print{display:none!important}
+  #content{padding:0}
+  .card{box-shadow:none;border:1px solid #ccc}
+}
+
+/* ── CERT VERIFY ── */
+.verify-box{max-width:540px;margin:0 auto;padding:32px 0}
+.verify-input-row{display:flex;gap:10px;margin-bottom:20px}
+.verify-input-row input{flex:1}
+.cert-result{border-radius:var(--radius);padding:20px;margin-top:16px}
+.cert-result.valid{background:var(--green-bg);border:1px solid #A3D9C4}
+.cert-result.invalid{background:var(--red-bg);border:1px solid #F5C6C2}
+.cert-result h4{font-size:15px;margin-bottom:10px}
+.cert-field{display:flex;gap:8px;margin-bottom:6px;font-size:13px}
+.cert-field span:first-child{font-weight:600;min-width:160px;color:var(--text-mid)}
+
+/* ── REPORT ── */
+.report-header{display:flex;align-items:flex-start;justify-content:space-between;padding:20px;background:var(--navy);border-radius:var(--radius) var(--radius) 0 0;color:#fff;margin-bottom:0}
+.report-body{border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:24px}
+.report-header img{height:40px;object-fit:contain;opacity:.9}
+.report-meta{font-size:12px;opacity:.7;margin-top:4px}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat-box{background:var(--bg);border-radius:6px;padding:12px;text-align:center}
+.stat-box .val{font-size:20px;font-weight:700;color:var(--navy)}
+.stat-box .lbl{font-size:11px;color:var(--text-muted);margin-top:2px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="https://raw.githubusercontent.com/SIAnalyticsLab/si-analytics-academy/main/assets/logo.png" alt="SI Analytics" onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='block'"/>
+      <div id="logo-fallback" style="display:none;font-size:22px;font-weight:800;color:var(--navy)">SI Analytics</div>
+    </div>
+    <div class="login-title">Enterprise Management System</div>
+    <div class="login-sub">Demonstration Mode — Synthetic Data Only</div>
+    <div class="login-form">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" value="admin@sianalytics.org" placeholder="your@email.com"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-pass" value="demo1234" placeholder="Password"/>
+      </div>
+      <button class="btn btn-primary login-btn" onclick="doLogin()">Sign In</button>
+    </div>
+    <div class="login-roles">
+      <p>Demo Role — click to switch</p>
+      <div class="role-chips">
+        <div class="role-chip sel" onclick="setRole(this,'Org Admin')">Org Admin</div>
+        <div class="role-chip" onclick="setRole(this,'Operations Manager')">Operations</div>
+        <div class="role-chip" onclick="setRole(this,'Accounts Officer')">Accounts</div>
+        <div class="role-chip" onclick="setRole(this,'Admin Officer')">Admin Officer</div>
+        <div class="role-chip" onclick="setRole(this,'Viewer')">Viewer</div>
+      </div>
+    </div>
+    <div class="supabase-banner">⚙️ <strong>Production:</strong> Connect Supabase by setting <code>SUPABASE_URL</code> &amp; <code>SUPABASE_ANON_KEY</code> in the config section of this file. Demonstration mode uses synthetic in-memory data only.</div>
+    <div class="demo-note">No real data is stored. All records are synthetic.</div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app" style="display:none">
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sb-brand">
+      <img src="https://raw.githubusercontent.com/SIAnalyticsLab/si-analytics-academy/main/assets/logo.png" alt="SI Analytics" onerror="this.style.display='none'"/>
+      <div class="sb-brand-name">SI Analytics EMS</div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Overview</div>
+      <div class="sb-item active" onclick="nav('dashboard',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Executive Dashboard
+      </div>
+    </div>
+    <div class="sb-section" id="nav-financial">
+      <div class="sb-label">Financial</div>
+      <div class="sb-item" onclick="nav('income',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Income
+      </div>
+      <div class="sb-item" onclick="nav('expenses',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+        Expenses
+      </div>
+    </div>
+    <div class="sb-section" id="nav-programmes">
+      <div class="sb-label">Programmes</div>
+      <div class="sb-item" onclick="nav('programmes',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        Programmes &amp; Cohorts
+      </div>
+      <div class="sb-item" onclick="nav('learners',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Learner Enrolment <span class="sb-badge" id="badge-learners">0</span>
+      </div>
+      <div class="sb-item" onclick="nav('graduates',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Graduates &amp; Certs
+      </div>
+    </div>
+    <div class="sb-section" id="nav-community">
+      <div class="sb-label">Community</div>
+      <div class="sb-item" onclick="nav('community',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Community Database
+      </div>
+    </div>
+    <div class="sb-section" id="nav-reports">
+      <div class="sb-label">Intelligence</div>
+      <div class="sb-item" onclick="nav('reports',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Reports
+      </div>
+      <div class="sb-item" onclick="nav('verify',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Certificate Verify
+      </div>
+    </div>
+    <div class="sb-section" id="nav-admin">
+      <div class="sb-label">Administration</div>
+      <div class="sb-item" onclick="nav('settings',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Organisation Settings
+      </div>
+      <div class="sb-item" onclick="nav('users',this)">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Users &amp; Roles
+      </div>
+    </div>
+    <div style="margin-top:auto;padding:16px 20px;border-top:1px solid rgba(255,255,255,.1)">
+      <div style="font-size:11px;color:rgba(255,255,255,.35);margin-bottom:8px">Signed in as</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.75);font-weight:600" id="sb-user-name">Admin User</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.4)" id="sb-user-role">Org Admin</div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px;width:100%;color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.2)" onclick="doLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div id="main">
+    <header id="header">
+      <button class="hdr-menu" onclick="toggleSidebar()">☰</button>
+      <div class="hdr-title" id="hdr-title">Executive Dashboard</div>
+      <div class="hdr-right">
+        <input class="hdr-search" type="search" placeholder="Search records…" oninput="globalSearch(this.value)"/>
+        <div class="hdr-notif" title="Notifications">
+          <svg width="18" height="18" fill="none" stroke="var(--navy)" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="hdr-pill">
+          <div class="avatar" id="hdr-avatar">A</div>
+          <span id="hdr-user-name">Admin</span>
+        </div>
+      </div>
+    </header>
+    <div id="content"></div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- ============================================================
+     JAVASCRIPT — SI Analytics EMS
+     ============================================================ -->
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   SUPABASE CONFIGURATION
+   Replace with your project credentials for production mode.
+   NEVER commit real service-role keys.
+   Leave blank to run in demonstration mode with synthetic data.
+   ═══════════════════════════════════════════════════════════════ */
+const SUPABASE_URL  = ''; // e.g. 'https://xyzxyz.supabase.co'
+const SUPABASE_ANON_KEY = ''; // public anon key only
+const DEMO_MODE = !SUPABASE_URL;
+
+/* ═══════════════════════════════════════════════════════════════
+   APP STATE
+   ═══════════════════════════════════════════════════════════════ */
+let currentRole = 'Org Admin';
+let currentUser = {name:'Alexandra Osei', email:'admin@sianalytics.org', initials:'AO'};
+let activeCharts = {};
+
+/* ═══════════════════════════════════════════════════════════════
+   SYNTHETIC DATA STORE
+   ═══════════════════════════════════════════════════════════════ */
+const DB = {
+  programmes:[
+    {id:'PRG-001',name:'Data Analytics Fundamentals',type:'Short Course',duration:'12 weeks',mode:'Online',fee:850,currency:'USD',status:'Active',created:'2024-01-15'},
+    {id:'PRG-002',name:'Advanced Business Intelligence',type:'Professional Diploma',duration:'24 weeks',mode:'Online',fee:1400,currency:'USD',status:'Active',created:'2024-02-01'},
+    {id:'PRG-003',name:'Strategic Data Leadership',type:'Executive Programme',duration:'16 weeks',mode:'Hybrid',fee:2200,currency:'USD',status:'Active',created:'2024-03-10'},
+    {id:'PRG-004',name:'Python for Data Science',type:'Short Course',duration:'10 weeks',mode:'Online',fee:650,currency:'USD',status:'Active',created:'2024-04-01'},
+    {id:'PRG-005',name:'Research Methods & Analytics',type:'Certificate',duration:'8 weeks',mode:'Online',fee:490,currency:'USD',status:'Archived',created:'2023-09-01'},
+  ],
+  cohorts:[
+    {id:'COH-001',programme:'PRG-001',name:'DAF Cohort 7',start:'2025-01-06',end:'2025-04-04',capacity:30,enrolled:28,status:'Completed',instructor:'Dr. Kwame Asante'},
+    {id:'COH-002',programme:'PRG-002',name:'ABI Cohort 3',start:'2025-02-03',end:'2025-07-25',capacity:25,enrolled:22,status:'Active',instructor:'Prof. Amina Diallo'},
+    {id:'COH-003',programme:'PRG-001',name:'DAF Cohort 8',start:'2025-04-07',end:'2025-07-04',capacity:30,enrolled:30,status:'Active',instructor:'Dr. Kwame Asante'},
+    {id:'COH-004',programme:'PRG-003',name:'SDL Cohort 2',start:'2025-05-05',end:'2025-08-22',capacity:20,enrolled:17,status:'Active',instructor:'Ms. Fatima Mensah'},
+    {id:'COH-005',programme:'PRG-004',name:'PDS Cohort 1',start:'2025-07-07',end:'2025-09-12',capacity:35,enrolled:12,status:'Enrolling',instructor:'Mr. Yaw Boateng'},
+  ],
+  learners:[
+    {id:'LRN-0001',name:'Abena Owusu',email:'a.owusu@example.com',country:'Ghana',programme:'PRG-001',cohort:'COH-007',status:'Graduated',payStatus:'Paid',amount:850,currency:'USD',enrolled:'2024-10-01'},
+    {id:'LRN-0002',name:'Chidi Okafor',email:'c.okafor@example.com',country:'Nigeria',programme:'PRG-002',cohort:'COH-002',status:'Active',payStatus:'Partial',amount:700,currency:'USD',enrolled:'2025-02-03'},
+    {id:'LRN-0003',name:'Fatou Diallo',email:'f.diallo@example.com',country:'Senegal',programme:'PRG-001',cohort:'COH-003',status:'Active',payStatus:'Paid',amount:850,currency:'USD',enrolled:'2025-04-07'},
+    {id:'LRN-0004',name:'James Mwangi',email:'j.mwangi@example.com',country:'Kenya',programme:'PRG-003',cohort:'COH-004',status:'Active',payStatus:'Sponsored',amount:2200,currency:'USD',enrolled:'2025-05-05'},
+    {id:'LRN-0005',name:'Nkechi Eze',email:'n.eze@example.com',country:'Nigeria',programme:'PRG-001',cohort:'COH-001',status:'Graduated',payStatus:'Paid',amount:850,currency:'USD',enrolled:'2025-01-06'},
+    {id:'LRN-0006',name:'Kofi Mensah',email:'k.mensah@example.com',country:'Ghana',programme:'PRG-002',cohort:'COH-002',status:'Active',payStatus:'Paid',amount:1400,currency:'USD',enrolled:'2025-02-03'},
+    {id:'LRN-0007',name:'Aisha Conteh',email:'a.conteh@example.com',country:'Sierra Leone',programme:'PRG-004',cohort:'COH-005',status:'Registered',payStatus:'Unpaid',amount:0,currency:'USD',enrolled:'2025-06-15'},
+    {id:'LRN-0008',name:'Emmanuel Boateng',email:'e.boateng@example.com',country:'Ghana',programme:'PRG-001',cohort:'COH-003',status:'Active',payStatus:'Paid',amount:850,currency:'USD',enrolled:'2025-04-07'},
+    {id:'LRN-0009',name:'Sade Adeyemi',email:'s.adeyemi@example.com',country:'Nigeria',programme:'PRG-003',cohort:'COH-004',status:'Active',payStatus:'Partial',amount:1100,currency:'USD',enrolled:'2025-05-05'},
+    {id:'LRN-0010',name:'Miriam Nkosi',email:'m.nkosi@example.com',country:'South Africa',programme:'PRG-002',cohort:'COH-002',status:'Active',payStatus:'Pro Bono',amount:0,currency:'USD',enrolled:'2025-02-03'},
+    {id:'LRN-0011',name:'Kwesi Appiah',email:'k.appiah@example.com',country:'Ghana',programme:'PRG-001',cohort:'COH-001',status:'Graduated',payStatus:'Paid',amount:850,currency:'USD',enrolled:'2025-01-06'},
+    {id:'LRN-0012',name:'Zainab Kamara',email:'z.kamara@example.com',country:'Gambia',programme:'PRG-004',cohort:'COH-005',status:'Registered',payStatus:'Unpaid',amount:0,currency:'USD',enrolled:'2025-06-15'},
+  ],
+  income:[
+    {id:'INC-0001',date:'2025-01-10',programme:'PRG-001',cohort:'COH-001',category:'Tuition Fee',description:'Tuition — LRN-0005',amount:850,currency:'USD',status:'Received',channel:'Bank Transfer',ref:'REF-2025-001'},
+    {id:'INC-0002',date:'2025-01-12',programme:'PRG-001',cohort:'COH-001',category:'Tuition Fee',description:'Tuition — LRN-0011',amount:850,currency:'USD',status:'Received',channel:'Bank Transfer',ref:'REF-2025-002'},
+    {id:'INC-0003',date:'2025-02-05',programme:'PRG-002',cohort:'COH-002',category:'Tuition Fee',description:'Tuition — LRN-0006',amount:1400,currency:'USD',status:'Received',channel:'Stripe',ref:'REF-2025-003'},
+    {id:'INC-0004',date:'2025-02-08',programme:'PRG-002',cohort:'COH-002',category:'Partial Payment',description:'Part 1 — LRN-0002',amount:700,currency:'USD',status:'Received',channel:'Bank Transfer',ref:'REF-2025-004'},
+    {id:'INC-0005',date:'2025-03-01',programme:'PRG-001',cohort:'COH-001',category:'Tuition Fee',description:'Tuition — LRN-0001',amount:850,currency:'GBP',status:'Received',channel:'Bank Transfer',ref:'REF-2025-005'},
+    {id:'INC-0006',date:'2025-04-10',programme:'PRG-001',cohort:'COH-003',category:'Tuition Fee',description:'Tuition — LRN-0003',amount:850,currency:'USD',status:'Received',channel:'Flutterwave',ref:'REF-2025-006'},
+    {id:'INC-0007',date:'2025-04-11',programme:'PRG-001',cohort:'COH-003',category:'Tuition Fee',description:'Tuition — LRN-0008',amount:850,currency:'USD',status:'Received',channel:'Flutterwave',ref:'REF-2025-007'},
+    {id:'INC-0008',date:'2025-05-06',programme:'PRG-003',cohort:'COH-004',category:'Sponsorship',description:'Corporate Sponsorship — LRN-0004',amount:2200,currency:'USD',status:'Received',channel:'Bank Transfer',ref:'REF-2025-008'},
+    {id:'INC-0009',date:'2025-05-08',programme:'PRG-003',cohort:'COH-004',category:'Partial Payment',description:'Part 1 — LRN-0009',amount:1100,currency:'USD',status:'Received',channel:'Bank Transfer',ref:'REF-2025-009'},
+    {id:'INC-0010',date:'2025-06-01',programme:'PRG-001',cohort:'COH-003',category:'Consultation',description:'Corporate Data Workshop',amount:3500,currency:'USD',status:'Received',channel:'Bank Transfer',ref:'REF-2025-010'},
+    {id:'INC-0011',date:'2025-06-15',programme:'PRG-004',cohort:'COH-005',category:'Registration Fee',description:'Cohort deposit — PDS-C1',amount:2400,currency:'USD',status:'Received',channel:'Paystack',ref:'REF-2025-011'},
+    {id:'INC-0012',date:'2025-07-01',programme:'PRG-002',cohort:'COH-002',category:'Tuition Fee',description:'Tuition — LRN-0010 (Pro Bono — waived)',amount:0,currency:'USD',status:'Waived',channel:'—',ref:'—'},
+  ],
+  expenses:[
+    {id:'EXP-0001',date:'2025-01-05',category:'Software Subscriptions',vendor:'Zoom',description:'Monthly video conferencing',amount:149,currency:'USD',channel:'Card',ref:'ZM-2025-01'},
+    {id:'EXP-0002',date:'2025-01-05',category:'Website & Hosting',vendor:'Namecheap',description:'Annual domain renewal',amount:18,currency:'USD',channel:'Card',ref:'NC-2025'},
+    {id:'EXP-0003',date:'2025-01-15',category:'Professional Services',vendor:'Legal Associates',description:'Contract review',amount:600,currency:'USD',channel:'Bank Transfer',ref:'LA-0091'},
+    {id:'EXP-0004',date:'2025-02-01',category:'Software Subscriptions',vendor:'Canva Pro',description:'Monthly design subscription',amount:17,currency:'USD',channel:'Card',ref:'CV-2025-02'},
+    {id:'EXP-0005',date:'2025-02-10',category:'Guest Speaker Honoraria',vendor:'Dr. Miriam Osei',description:'ABI cohort guest lecture',amount:400,currency:'USD',channel:'Bank Transfer',ref:'HON-001'},
+    {id:'EXP-0006',date:'2025-03-01',category:'Advertising',vendor:'LinkedIn Ads',description:'Q1 programme promotion',amount:850,currency:'USD',channel:'Card',ref:'LI-Q1-25'},
+    {id:'EXP-0007',date:'2025-03-15',category:'Software Subscriptions',vendor:'Zoom',description:'Monthly video conferencing',amount:149,currency:'USD',channel:'Card',ref:'ZM-2025-03'},
+    {id:'EXP-0008',date:'2025-04-01',category:'Salaries',vendor:'Staff',description:'April staff costs',amount:3200,currency:'USD',channel:'Bank Transfer',ref:'SAL-APR'},
+    {id:'EXP-0009',date:'2025-04-20',category:'Graphic Design',vendor:'Studio Volta',description:'Cohort certificate design',amount:350,currency:'USD',channel:'Bank Transfer',ref:'SV-042025'},
+    {id:'EXP-0010',date:'2025-05-01',category:'Salaries',vendor:'Staff',description:'May staff costs',amount:3200,currency:'USD',channel:'Bank Transfer',ref:'SAL-MAY'},
+    {id:'EXP-0011',date:'2025-05-10',category:'Software Subscriptions',vendor:'Supabase',description:'Pro plan — production backend',amount:25,currency:'USD',channel:'Card',ref:'SB-2025-05'},
+    {id:'EXP-0012',date:'2025-06-01',category:'Salaries',vendor:'Staff',description:'June staff costs',amount:3200,currency:'USD',channel:'Bank Transfer',ref:'SAL-JUN'},
+    {id:'EXP-0013',date:'2025-06-05',category:'Administrative Costs',vendor:'Courier Express',description:'Certificate dispatch',amount:95,currency:'USD',channel:'Card',ref:'CE-0662'},
+    {id:'EXP-0014',date:'2025-07-01',category:'Advertising',vendor:'Meta Ads',description:'Q3 learner acquisition',amount:600,currency:'USD',channel:'Card',ref:'META-Q3'},
+  ],
+  graduates:[
+    {id:'GRD-001',learner:'LRN-0001',name:'Abena Owusu',email:'a.owusu@example.com',programme:'PRG-001',cohort:'COH-007',gradDate:'2025-04-15',certNo:'SIA-2025-DAF-001',certStatus:'Issued',certDate:'2025-04-20',verifyStatus:'Verified'},
+    {id:'GRD-002',learner:'LRN-0005',name:'Nkechi Eze',email:'n.eze@example.com',programme:'PRG-001',cohort:'COH-001',gradDate:'2025-04-15',certNo:'SIA-2025-DAF-002',certStatus:'Issued',certDate:'2025-04-20',verifyStatus:'Verified'},
+    {id:'GRD-003',learner:'LRN-0011',name:'Kwesi Appiah',email:'k.appiah@example.com',programme:'PRG-001',cohort:'COH-001',gradDate:'2025-04-15',certNo:'SIA-2025-DAF-003',certStatus:'Issued',certDate:'2025-04-22',verifyStatus:'Verified'},
+    {id:'GRD-004',learner:'LRN-0008',name:'Emmanuel Boateng',email:'e.boateng@example.com',programme:'PRG-001',cohort:'COH-003',gradDate:'2025-07-10',certNo:'SIA-2025-DAF-004',certStatus:'Pending',certDate:'',verifyStatus:'Pending'},
+  ],
+  community:[
+    {id:'COM-001',name:'Abena Owusu',email:'a.owusu@example.com',country:'Ghana',segment:'Graduates',source:'Programme',status:'Subscribed',consent:true,joined:'2025-04-15'},
+    {id:'COM-002',name:'Chidi Okafor',email:'c.okafor@example.com',country:'Nigeria',segment:'Current Learners',source:'Registration',status:'Subscribed',consent:true,joined:'2025-02-03'},
+    {id:'COM-003',name:'Fatou Diallo',email:'f.diallo@example.com',country:'Senegal',segment:'Current Learners',source:'Registration',status:'Subscribed',consent:true,joined:'2025-04-07'},
+    {id:'COM-004',name:'Blessing Adeyemi',email:'b.adeyemi@example.com',country:'Nigeria',segment:'Prospective Learners',source:'Website',status:'Subscribed',consent:true,joined:'2025-03-12'},
+    {id:'COM-005',name:'Kwame Asante',email:'k.asante@example.com',country:'Ghana',segment:'Instructors',source:'Staff',status:'Subscribed',consent:true,joined:'2024-01-01'},
+    {id:'COM-006',name:'Miriam Nkosi',email:'m.nkosi@example.com',country:'South Africa',segment:'Current Learners',source:'Registration',status:'Subscribed',consent:true,joined:'2025-02-03'},
+    {id:'COM-007',name:'Sola Adesanya',email:'s.adesanya@example.com',country:'Nigeria',segment:'Partners',source:'Referral',status:'Subscribed',consent:true,joined:'2024-11-20'},
+    {id:'COM-008',name:'Priya Nair',email:'p.nair@example.com',country:'India',segment:'Prospective Learners',source:'Social Media',status:'Subscribed',consent:true,joined:'2025-05-01'},
+    {id:'COM-009',name:'James Mwangi',email:'j.mwangi@example.com',country:'Kenya',segment:'Current Learners',source:'Registration',status:'Subscribed',consent:true,joined:'2025-05-05'},
+    {id:'COM-010',name:'Rania Hassan',email:'r.hassan@example.com',country:'Egypt',segment:'Alumni',source:'Programme',status:'Unsubscribed',consent:false,joined:'2024-06-01'},
+    {id:'COM-011',name:'Nana Afia',email:'n.afia@example.com',country:'Ghana',segment:'Newsletter',source:'Website',status:'Subscribed',consent:true,joined:'2025-06-01'},
+    {id:'COM-012',name:'Tunde Bello',email:'t.bello@example.com',country:'Nigeria',segment:'Corporate Clients',source:'Outreach',status:'Subscribed',consent:true,joined:'2025-04-10'},
+  ],
+  users:[
+    {id:'USR-001',name:'Alexandra Osei',email:'admin@sianalytics.org',role:'Org Admin',status:'Active',lastLogin:'2025-07-10'},
+    {id:'USR-002',name:'Bernard Mensah',email:'b.mensah@sianalytics.org',role:'Operations Manager',status:'Active',lastLogin:'2025-07-09'},
+    {id:'USR-003',name:'Catherine Antwi',email:'c.antwi@sianalytics.org',role:'Accounts Officer',status:'Active',lastLogin:'2025-07-08'},
+    {id:'USR-004',name:'David Owusu',email:'d.owusu@sianalytics.org',role:'Admin Officer',status:'Active',lastLogin:'2025-07-07'},
+    {id:'USR-005',name:'Dr. Kwame Asante',email:'k.asante@sianalytics.org',role:'Instructor',status:'Active',lastLogin:'2025-07-05'},
+    {id:'USR-006',name:'Efua Quartey',email:'e.quartey@sianalytics.org',role:'Viewer',status:'Inactive',lastLogin:'2025-06-01'},
+  ],
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   ROLE PERMISSIONS
+   ═══════════════════════════════════════════════════════════════ */
+const PERMISSIONS = {
+  'Org Admin':         ['dashboard','income','expenses','programmes','learners','graduates','community','reports','verify','settings','users'],
+  'Operations Manager':['dashboard','programmes','learners','graduates','community','reports','verify'],
+  'Accounts Officer':  ['dashboard','income','expenses','reports','verify'],
+  'Admin Officer':     ['dashboard','learners','community','verify'],
+  'Instructor':        ['dashboard','learners','verify'],
+  'Viewer':            ['dashboard','reports','verify'],
+};
+
+function can(page){return(PERMISSIONS[currentRole]||[]).includes(page)}
+
+/* ═══════════════════════════════════════════════════════════════
+   HELPERS
+   ═══════════════════════════════════════════════════════════════ */
+const fmtCur=(n,c='USD')=>new Intl.NumberFormat('en-US',{style:'currency',currency:c,minimumFractionDigits:0}).format(n||0);
+const fmtNum=n=>new Intl.NumberFormat('en-US').format(n||0);
+const fmtDate=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function toast(msg,type='success'){
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span>${type==='success'?'✓':type==='error'?'✕':'ℹ'}</span>${esc(msg)}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+function destroyCharts(){Object.values(activeCharts).forEach(c=>{try{c.destroy()}catch(e){}});activeCharts={}}
+function getEl(id){return document.getElementById(id)}
+function totals(arr,key){return arr.reduce((s,r)=>s+(parseFloat(r[key])||0),0)}
+function statusBadge(s){
+  const map={
+    'Active':'badge-green','Paid':'badge-green','Received':'badge-green','Issued':'badge-green','Verified':'badge-green','Subscribed':'badge-green','Completed':'badge-green','Graduated':'badge-green',
+    'Partial':'badge-amber','Partial Payment':'badge-amber','Pending':'badge-amber','Enrolling':'badge-amber','Onboarding':'badge-amber','Deferred':'badge-amber',
+    'Unpaid':'badge-red','Withdrawn':'badge-red','Suspended':'badge-red','Revoked':'badge-red','Unsubscribed':'badge-red','Archived':'badge-grey','Inactive':'badge-grey',
+    'Sponsored':'badge-blue','Pro Bono':'badge-teal','Waived':'badge-navy',
+  };
+  return`<span class="badge ${map[s]||'badge-grey'}">${esc(s)}</span>`;
+}
+function mkChart(id,type,labels,datasets,opts={}){
+  const ctx=getEl(id);if(!ctx)return;
+  if(activeCharts[id])activeCharts[id].destroy();
+  activeCharts[id]=new Chart(ctx,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:opts.legend??false,position:'bottom',labels:{boxWidth:12,font:{size:11}}}},...opts.extra}});
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LOGIN / LOGOUT
+   ═══════════════════════════════════════════════════════════════ */
+function setRole(el,role){
+  document.querySelectorAll('.role-chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');currentRole=role;
+}
+function doLogin(){
+  const email=getEl('login-email').value;
+  if(!email){toast('Please enter your email','error');return;}
+  getEl('login-screen').style.display='none';
+  getEl('app').style.display='flex';
+  currentUser.email=email;
+  const name=email.split('@')[0].replace('.',' ').replace(/\b\w/g,c=>c.toUpperCase());
+  currentUser.name=name;currentUser.initials=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  getEl('hdr-avatar').textContent=currentUser.initials;
+  getEl('hdr-user-name').textContent=currentUser.name.split(' ')[0];
+  getEl('sb-user-name').textContent=currentUser.name;
+  getEl('sb-user-role').textContent=currentRole;
+  updateNav();updateBadges();nav('dashboard');
+  if(DEMO_MODE)toast('Demo Mode — synthetic data only','warning');
+}
+function doLogout(){
+  getEl('app').style.display='none';getEl('login-screen').style.display='flex';
+}
+function updateNav(){
+  document.querySelectorAll('.sb-item').forEach(item=>{
+    const page=item.getAttribute('onclick')?.match(/nav\('(\w+)'/)?.[1];
+    if(page)item.style.display=can(page)?'flex':'none';
+  });
+}
+function updateBadges(){
+  const active=DB.learners.filter(l=>l.status==='Active'||l.status==='Registered').length;
+  const el=getEl('badge-learners');if(el)el.textContent=active;
+}
+function toggleSidebar(){getEl('sidebar').classList.toggle('open')}
+
+/* ═══════════════════════════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════════════════════════ */
+const PAGE_TITLES={
+  dashboard:'Executive Dashboard',income:'Income Management',expenses:'Expense Management',
+  programmes:'Programmes & Cohorts',learners:'Learner Enrolment',graduates:'Graduates & Certificates',
+  community:'Community Database',reports:'Reports & Intelligence',verify:'Certificate Verification',
+  settings:'Organisation Settings',users:'Users & Roles',
+};
+function nav(page,el){
+  if(!can(page)){toast('Access restricted for your role','error');return;}
+  destroyCharts();
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(el)el.classList.add('active');
+  else{const items=document.querySelectorAll('.sb-item');items.forEach(i=>{if(i.getAttribute('onclick')?.includes(`'${page}'`))i.classList.add('active');})}
+  getEl('hdr-title').textContent=PAGE_TITLES[page]||page;
+  const fn={dashboard:renderDashboard,income:renderIncome,expenses:renderExpenses,programmes:renderProgrammes,learners:renderLearners,graduates:renderGraduates,community:renderCommunity,reports:renderReports,verify:renderVerify,settings:renderSettings,users:renderUsers}[page];
+  if(fn)fn();
+  if(window.innerWidth<900)getEl('sidebar').classList.remove('open');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GLOBAL SEARCH
+   ═══════════════════════════════════════════════════════════════ */
+function globalSearch(q){
+  if(!q||q.length<2)return;
+  const lq=q.toLowerCase();
+  const hits=[];
+  DB.learners.forEach(l=>{if(l.name.toLowerCase().includes(lq)||l.email.toLowerCase().includes(lq))hits.push(`Learner: ${l.name}`)});
+  DB.community.forEach(c=>{if(c.name.toLowerCase().includes(lq)||c.email.toLowerCase().includes(lq))hits.push(`Community: ${c.name}`)});
+  if(hits.length)toast(`Found ${hits.length} match(es): ${hits.slice(0,2).join(', ')}${hits.length>2?'…':''}`)
+  else if(q.length>3)toast('No matches found','warning');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DASHBOARD
+   ═══════════════════════════════════════════════════════════════ */
+function renderDashboard(){
+  const totalIncome=totals(DB.income.filter(i=>i.status!=='Waived'),'amount');
+  const totalExp=totals(DB.expenses,'amount');
+  const netBal=totalIncome-totalExp;
+  const paid=DB.learners.filter(l=>l.payStatus==='Paid').length;
+  const partial=DB.learners.filter(l=>l.payStatus==='Partial').length;
+  const unpaid=DB.learners.filter(l=>l.payStatus==='Unpaid').length;
+  const sponsored=DB.learners.filter(l=>l.payStatus==='Sponsored').length;
+  const probono=DB.learners.filter(l=>l.payStatus==='Pro Bono').length;
+  const grads=DB.graduates.length;
+  const certsIssued=DB.graduates.filter(g=>g.certStatus==='Issued').length;
+  const certsPending=DB.graduates.filter(g=>g.certStatus==='Pending').length;
+  const activeCohorts=DB.cohorts.filter(c=>c.status==='Active'||c.status==='Enrolling').length;
+  const outstanding=DB.learners.filter(l=>l.payStatus==='Partial').reduce((s,l)=>{
+    const prog=DB.programmes.find(p=>p.id===l.programme);
+    return s+((prog?.fee||0)-l.amount);},0)+DB.learners.filter(l=>l.payStatus==='Unpaid').reduce((s,l)=>{
+    const prog=DB.programmes.find(p=>p.id===l.programme);return s+(prog?.fee||0);},0);
+
+  getEl('content').innerHTML=`
+  <div class="page-title">Executive Dashboard</div>
+  <div class="page-sub">SI Analytics — Operational Performance Overview &nbsp;|&nbsp; Demonstration Mode</div>
+
+  <div class="filters no-print" style="margin-bottom:20px">
+    <label>Period:</label>
+    <select onchange="toast('Filter applied')"><option>All Time</option><option>2025 Q1</option><option>2025 Q2</option><option>2025 Q3</option><option>2024</option></select>
+    <label>Programme:</label>
+    <select onchange="toast('Filter applied')"><option>All Programmes</option>${DB.programmes.map(p=>`<option>${p.name}</option>`).join('')}</select>
+    <label>Currency:</label>
+    <select onchange="toast('Filter applied')"><option>USD (base)</option><option>GBP</option><option>EUR</option></select>
+    <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print Report</button>
+    <button class="btn btn-primary btn-sm" onclick="exportDashboardCSV()">⬇ Export Summary</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Total Income</div><div class="kpi-value">${fmtCur(totalIncome)}</div><div class="kpi-sub">YTD 2025</div><div class="kpi-trend up">↑ +12% vs prior period</div></div>
+    <div class="kpi red"><div class="kpi-label">Total Expenses</div><div class="kpi-value">${fmtCur(totalExp)}</div><div class="kpi-sub">YTD 2025</div><div class="kpi-trend dn">↑ +8% vs prior period</div></div>
+    <div class="kpi"><div class="kpi-label">Net Balance</div><div class="kpi-value">${fmtCur(netBal)}</div><div class="kpi-sub">Income minus expenses</div><div class="kpi-trend up">↑ Positive</div></div>
+    <div class="kpi navy"><div class="kpi-label">Active Cohorts</div><div class="kpi-value">${activeCohorts}</div><div class="kpi-sub">${DB.cohorts.filter(c=>c.status==='Enrolling').length} currently enrolling</div></div>
+    <div class="kpi"><div class="kpi-label">Total Learners</div><div class="kpi-value">${DB.learners.length}</div><div class="kpi-sub">${paid} paid · ${partial} partial · ${unpaid} unpaid</div></div>
+    <div class="kpi"><div class="kpi-label">Graduates</div><div class="kpi-value">${grads}</div><div class="kpi-sub">Grad rate: ${Math.round(grads/DB.learners.length*100)}%</div><div class="kpi-trend up">↑ On target</div></div>
+    <div class="kpi amber"><div class="kpi-label">Certificates</div><div class="kpi-value">${certsIssued}</div><div class="kpi-sub">${certsPending} pending issuance</div></div>
+    <div class="kpi"><div class="kpi-label">Community DB</div><div class="kpi-value">${DB.community.length}</div><div class="kpi-sub">${DB.community.filter(c=>c.status==='Subscribed').length} subscribed</div><div class="kpi-trend up">↑ Growing</div></div>
+    <div class="kpi red"><div class="kpi-label">Outstanding</div><div class="kpi-value">${fmtCur(outstanding)}</div><div class="kpi-sub">Payments receivable</div></div>
+    <div class="kpi amber"><div class="kpi-label">Sponsored</div><div class="kpi-value">${sponsored}</div><div class="kpi-sub">${probono} pro bono learners</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card"><div class="section-hdr"><h3>Income vs Expense Trend</h3></div><div class="chart-wrap"><canvas id="chart-trend"></canvas></div></div>
+    <div class="card"><div class="section-hdr"><h3>Enrolment by Status</h3></div><div class="chart-wrap"><canvas id="chart-enrol"></canvas></div></div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card"><div class="section-hdr"><h3>Income by Programme</h3></div><div class="chart-wrap-sm"><canvas id="chart-prog-income"></canvas></div></div>
+    <div class="card"><div class="section-hdr"><h3>Expenses by Category</h3></div><div class="chart-wrap-sm"><canvas id="chart-exp-cat"></canvas></div></div>
+    <div class="card"><div class="section-hdr"><h3>Learners by Country</h3></div><div class="chart-wrap-sm"><canvas id="chart-country"></canvas></div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-hdr"><h3>Active Cohorts</h3><button class="btn btn-ghost btn-sm no-print" onclick="nav('programmes')">View All</button></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Cohort</th><th>Programme</th><th>Status</th><th>Enrolled</th><th>Capacity</th></tr></thead>
+        <tbody>${DB.cohorts.filter(c=>c.status!=='Archived').map(c=>{
+          const prog=DB.programmes.find(p=>p.id===c.programme);
+          const pct=Math.round(c.enrolled/c.capacity*100);
+          return`<tr><td><strong>${esc(c.name)}</strong></td><td style="font-size:12px;color:var(--text-muted)">${esc(prog?.name||c.programme)}</td><td>${statusBadge(c.status)}</td><td>${c.enrolled}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:80px"><div class="progress-fill ${pct>90?'':pct>60?'amber':''}" style="width:${pct}%"></div></div><span style="font-size:11px;color:var(--text-muted)">${pct}%</span></div></td></tr>`;
+        }).join('')}</tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="section-hdr"><h3>Recent Income</h3><button class="btn btn-ghost btn-sm no-print" onclick="nav('income')">View All</button></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>${DB.income.slice(-6).reverse().map(i=>`<tr><td style="white-space:nowrap">${fmtDate(i.date)}</td><td style="font-size:12px">${esc(i.description)}</td><td><strong>${fmtCur(i.amount,i.currency)}</strong></td><td>${statusBadge(i.status)}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+  </div>
+  `;
+
+  // Trend Chart
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul'];
+  const incData=[1700,2100,850,1700,3300,3500,2400];
+  const expData=[767,566,999,4067,3425,3295,600];
+  mkChart('chart-trend','bar',months,[
+    {label:'Income',data:incData,backgroundColor:'rgba(26,155,140,.75)',borderRadius:4},
+    {label:'Expenses',data:expData,backgroundColor:'rgba(13,27,62,.3)',borderRadius:4},
+  ],{legend:true});
+
+  // Enrolment Doughnut
+  mkChart('chart-enrol','doughnut',['Paid','Partial','Unpaid','Sponsored','Pro Bono'],
+    [{data:[paid,partial,unpaid,sponsored,probono],backgroundColor:['#1A8C5A','#B7791F','#C0392B','#2563EB','#1A9B8C'],borderWidth:2,borderColor:'#fff'}],
+    {legend:true,extra:{cutout:'60%'}});
+
+  // Income by Programme
+  const progIncome=DB.programmes.map(p=>({name:p.name.split(' ').slice(0,2).join(' '),total:DB.income.filter(i=>i.programme===p.id&&i.status!=='Waived').reduce((s,i)=>s+i.amount,0)})).filter(p=>p.total>0);
+  mkChart('chart-prog-income','bar',progIncome.map(p=>p.name),[{data:progIncome.map(p=>p.total),backgroundColor:'#1A9B8C',borderRadius:4}]);
+
+  // Expense categories
+  const catMap={};DB.expenses.forEach(e=>{catMap[e.category]=(catMap[e.category]||0)+e.amount});
+  const cats=Object.entries(catMap).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  mkChart('chart-exp-cat','bar',cats.map(c=>c[0].split(' ').slice(0,2).join('\n')),[{data:cats.map(c=>c[1]),backgroundColor:'#0D1B3E',borderRadius:4}]);
+
+  // Country
+  const countryMap={};DB.learners.forEach(l=>{countryMap[l.country]=(countryMap[l.country]||0)+1});
+  const countries=Object.entries(countryMap).sort((a,b)=>b[1]-a[1]);
+  mkChart('chart-country','doughnut',countries.map(c=>c[0]),[{data:countries.map(c=>c[1]),backgroundColor:['#1A9B8C','#0D1B3E','#1A8C5A','#2563EB','#B7791F','#8896A8'],borderWidth:2,borderColor:'#fff'}],{legend:true,extra:{cutout:'55%'}});
+}
+
+function exportDashboardCSV(){
+  const rows=[['Metric','Value'],
+    ['Total Income',totals(DB.income.filter(i=>i.status!=='Waived'),'amount')],
+    ['Total Expenses',totals(DB.expenses,'amount')],
+    ['Net Balance',totals(DB.income.filter(i=>i.status!=='Waived'),'amount')-totals(DB.expenses,'amount')],
+    ['Total Learners',DB.learners.length],
+    ['Graduates',DB.graduates.length],
+    ['Certificates Issued',DB.graduates.filter(g=>g.certStatus==='Issued').length],
+    ['Community Contacts',DB.community.length],
+  ];
+  dlCSV(rows,'dashboard_summary.csv');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INCOME
+   ═══════════════════════════════════════════════════════════════ */
+function renderIncome(filter=''){
+  const data=filter?DB.income.filter(i=>i.category===filter||i.currency===filter):DB.income;
+  const total=totals(data.filter(i=>i.status!=='Waived'),'amount');
+  getEl('content').innerHTML=`
+  <div class="page-title">Income Management</div>
+  <div class="page-sub">Record and track all organisational revenue</div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi"><div class="kpi-label">Total Income</div><div class="kpi-value">${fmtCur(total)}</div></div>
+    <div class="kpi"><div class="kpi-label">Transactions</div><div class="kpi-value">${data.filter(i=>i.status!=='Waived').length}</div></div>
+    <div class="kpi amber"><div class="kpi-label">Waived / Pro Bono</div><div class="kpi-value">${data.filter(i=>i.status==='Waived').length}</div></div>
+    <div class="kpi navy"><div class="kpi-label">Currencies</div><div class="kpi-value">[…]USD·GBP</div></div>
+  </div>
+  <div class="section-hdr no-print">
+    <div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="exportIncomeCSV()">⬇ Export CSV</button>
+      <button class="btn btn-primary" onclick="showAddIncome()">+ Add Income</button>
+    </div>
+  </div>
+  <div class="filters no-print">
+    <label>Category:</label>
+    <select onchange="renderIncome(this.value)"><option value="">All Categories</option><option>Tuition Fee</option><option>Partial Payment</option><option>Sponsorship</option><option>Consultation</option><option>Registration Fee</option></select>
+    <label>Status:</label>
+    <select onchange="toast('Filter applied')"><option>All</option><option>Received</option><option>Pending</option><option>Waived</option></select>
+    <label>From:</label><input type="date"/>
+    <label>To:</label><input type="date"/>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Date</th><th>Programme</th><th>Category</th><th>Description</th><th>Amount</th><th>Currency</th><th>Channel</th><th>Status</th><th>Ref</th><th class="no-print">Actions</th></tr></thead>
+      <tbody>${data.map(i=>{
+        const prog=DB.programmes.find(p=>p.id===i.programme);
+        return`<tr><td style="font-size:11px;color:var(--text-muted)">${esc(i.id)}</td><td style="white-space:nowrap">${fmtDate(i.date)}</td><td style="font-size:12px">${esc(prog?.name?.split(' ').slice(0,3).join(' ')||i.programme)}</td><td>${esc(i.category)}</td><td style="font-size:12px">${esc(i.description)}</td><td><strong>${i.amount?fmtCur(i.amount,i.currency):'—'}</strong></td><td><span class="badge badge-navy">${esc(i.currency)}</span></td><td style="font-size:12px">${esc(i.channel)}</td><td>${statusBadge(i.status)}</td><td style="font-size:11px;color:var(--text-muted)">${esc(i.ref)}</td><td class="no-print"><button class="btn btn-ghost btn-xs" onclick="toast('Edit: ${esc(i.id)}')">Edit</button></td></tr>`;
+      }).join('')}</tbody>
+    </table>
+  </div>
+  <div style="margin-top:12px;font-size:12px;color:var(--text-muted);text-align:right">Showing ${data.length} records · Total received: <strong>${fmtCur(total)}</strong></div>`;
+}
+
+function exportIncomeCSV(){
+  const rows=[['ID','Date','Programme','Category','Description','Amount','Currency','Status','Channel','Reference']];
+  DB.income.forEach(i=>{const p=DB.programmes.find(x=>x.id===i.programme);rows.push([i.id,i.date,p?.name||i.programme,i.category,i.description,i.amount,i.currency,i.status,i.channel,i.ref])});
+  dlCSV(rows,'income_export.csv');toast('Income data exported');
+}
+
+function showAddIncome(){
+  const modal=createModal('Record Income','<div class="form-grid">'+
+    fldGroup('date','Transaction Date','date',{required:true,val:new Date().toISOString().split('T')[0]})+
+    fldGroup('inc-prog','Programme','select','',{opts:DB.programmes.map(p=>`<option value="${p.id}">${p.name}</option>`)})+
+    fldGroup('inc-cat','Category','select','',{opts:'<option>Tuition Fee</option><option>Partial Payment</option><option>Sponsorship</option><option>Registration Fee</option><option>Consultation</option><option>Other</option>'})+
+    fldGroup('inc-desc','Description','text',{ph:'e.g. Tuition payment — LRN-0013',required:true})+
+    fldGroup('inc-amount','Amount','number',{ph:'0.00',required:true})+
+    fldGroup('inc-currency','Currency','select','',{opts:'<option>USD</option><option>GBP</option><option>EUR</option><option>GHS</option><option>NGN</option>'})+
+    fldGroup('inc-channel','Payment Channel','select','',{opts:'<option>Bank Transfer</option><option>Stripe</option><option>Paystack</option><option>Flutterwave</option><option>Cash</option><option>Cheque</option>'})+
+    fldGroup('inc-ref','Payment Reference','text',{ph:'REF-XXXX'})+
+    fldGroup('inc-status','Status','select','',{opts:'<option>Received</option><option>Pending</option><option>Waived</option>'})+
+    '<div class="form-group full">'+fldLabel('Notes')+'<textarea id="inc-notes" placeholder="Optional notes"></textarea></div>'+
+  '</div>','saveIncome()');
+}
+
+function saveIncome(){
+  const id='INC-'+String(DB.income.length+1).padStart(4,'0');
+  const amount=parseFloat(getEl('inc-amount')?.value||0);
+  const desc=getEl('inc-desc')?.value;
+  if(!desc||!amount){toast('Please fill required fields','error');return;}
+  DB.income.push({id,date:getEl('date')?.value,programme:getEl('inc-prog')?.value,category:getEl('inc-cat')?.value,description:desc,amount,currency:getEl('inc-currency')?.value,status:getEl('inc-status')?.value,channel:getEl('inc-channel')?.value,ref:getEl('inc-ref')?.value});
+  closeModal();renderIncome();toast(`Income record ${id} added`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXPENSES
+   ═══════════════════════════════════════════════════════════════ */
+function renderExpenses(){
+  const total=totals(DB.expenses,'amount');
+  const catMap={};DB.expenses.forEach(e=>{catMap[e.category]=(catMap[e.category]||0)+e.amount});
+  getEl('content').innerHTML=`
+  <div class="page-title">Expense Management</div>
+  <div class="page-sub">Track all organisational operational costs</div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi red"><div class="kpi-label">Total Expenses</div><div class="kpi-value">${fmtCur(total)}</div></div>
+    <div class="kpi"><div class="kpi-label">Transactions</div><div class="kpi-value">${DB.expenses.length}</div></div>
+    <div class="kpi amber"><div class="kpi-label">Top Category</div><div class="kpi-value" style="font-size:16px">${Object.entries(catMap).sort((a,b)=>b[1]-a[1])[0][0]}</div></div>
+  </div>
+  <div class="grid-3-1" style="margin-bottom:20px">
+    <div></div>
+    <div class="card card-sm">
+      <h4 style="margin-bottom:10px">By Category</h4>
+      ${Object.entries(catMap).sort((a,b)=>b[1]-a[1]).map(([cat,amt])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px">
+          <span>${esc(cat)}</span><span style="font-weight:600">${fmtCur(amt)}</span>
+        </div>
+        <div class="progress-bar" style="margin-bottom:10px"><div class="progress-fill" style="width:${Math.round(amt/total*100)}%"></div></div>
+      `).join('')}
+    </div>
+  </div>
+  <div class="section-hdr no-print">
+    <div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="exportExpenseCSV()">⬇ Export CSV</button>
+      <button class="btn btn-primary" onclick="showAddExpense()">+ Add Expense</button>
+    </div>
+  </div>
+  <div class="filters no-print">
+    <label>Category:</label>
+    <select onchange="toast('Filter applied')"><option>All Categories</option><option>Salaries</option><option>Software Subscriptions</option><option>Advertising</option><option>Professional Services</option><option>Guest Speaker Honoraria</option></select>
+    <label>From:</label><input type="date"/>
+    <label>To:</label><input type="date"/>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>ID</th><th>Date</th><th>Category</th><th>Vendor</th><th>Description</th><th>Amount</th><th>Currency</th><th>Channel</th><th>Reference</th><th class="no-print">Actions</th></tr></thead>
+    <tbody>${DB.expenses.map(e=>`<tr><td style="font-size:11px;color:var(--text-muted)">${esc(e.id)}</td><td style="white-space:nowrap">${fmtDate(e.date)}</td><td><span class="badge badge-navy" style="font-size:10px">${esc(e.category)}</span></td><td style="font-size:12px;font-weight:600">${esc(e.vendor)}</td><td style="font-size:12px">${esc(e.description)}</td><td><strong>${fmtCur(e.amount,e.currency)}</strong></td><td><span class="badge badge-grey">${esc(e.currency)}</span></td><td style="font-size:12px">${esc(e.channel)}</td><td style="font-size:11px;color:var(--text-muted)">${esc(e.ref)}</td><td class="no-print"><button class="btn btn-ghost btn-xs" onclick="toast('Edit: ${esc(e.id)}')">Edit</button></td></tr>`).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+function exportExpenseCSV(){
+  const rows=[['ID','Date','Category','Vendor','Description','Amount','Currency','Channel','Reference']];
+  DB.expenses.forEach(e=>rows.push([e.id,e.date,e.category,e.vendor,e.description,e.amount,e.currency,e.channel,e.ref]));
+  dlCSV(rows,'expenses_export.csv');toast('Expense data exported');
+}
+
+function showAddExpense(){
+  createModal('Record Expense','<div class="form-grid">'+
+    fldGroup('exp-date','Expense Date','date',{required:true,val:new Date().toISOString().split('T')[0]})+
+    fldGroup('exp-cat','Category','select','',{opts:'<option>Salaries</option><option>Software Subscriptions</option><option>Website & Hosting</option><option>Advertising</option><option>Professional Services</option><option>Guest Speaker Honoraria</option><option>Graphic Design</option><option>Staff Training</option><option>Equipment Purchases</option><option>Administrative Costs</option><option>Other</option>'})+
+    fldGroup('exp-vendor','Vendor / Payee','text',{ph:'e.g. Zoom, Legal Associates',required:true})+
+    fldGroup('exp-desc','Description','text',{ph:'Brief description',required:true})+
+    fldGroup('exp-amount','Amount','number',{ph:'0.00',required:true})+
+    fldGroup('exp-currency','Currency','select','',{opts:'<option>USD</option><option>GBP</option><option>EUR</option><option>GHS</option><option>NGN</option>'})+
+    fldGroup('exp-channel','Payment Channel','select','',{opts:'<option>Bank Transfer</option><option>Card</option><option>Cash</option><option>Cheque</option>'})+
+    fldGroup('exp-ref','Reference','text',{ph:'REF-XXXX'})+
+  '</div>','saveExpense()');
+}
+
+function saveExpense(){
+  const vendor=getEl('exp-vendor')?.value;const desc=getEl('exp-desc')?.value;const amount=parseFloat(getEl('exp-amount')?.value||0);
+  if(!vendor||!desc||!amount){toast('Fill required fields','error');return;}
+  const id='EXP-'+String(DB.expenses.length+1).padStart(4,'0');
+  DB.expenses.push({id,date:getEl('exp-date')?.value,category:getEl('exp-cat')?.value,vendor,description:desc,amount,currency:getEl('exp-currency')?.value,channel:getEl('exp-channel')?.value,ref:getEl('exp-ref')?.value});
+  closeModal();renderExpenses();toast(`Expense ${id} recorded`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROGRAMMES & COHORTS
+   ═══════════════════════════════════════════════════════════════ */
+function renderProgrammes(){
+  getEl('content').innerHTML=`
+  <div class="page-title">Programmes & Cohorts</div>
+  <div class="page-sub">Manage training programmes and active delivery cohorts</div>
+  <div class="tabs">
+    <div class="tab active" id="tab-prg" onclick="switchPCTab('programmes')">Programmes (${DB.programmes.length})</div>
+    <div class="tab" id="tab-coh" onclick="switchPCTab('cohorts')">Cohorts (${DB.cohorts.length})</div>
+  </div>
+  <div id="pc-content"></div>`;
+  switchPCTab('programmes');
+}
+
+function switchPCTab(t){
+  document.getElementById('tab-prg').className='tab'+(t==='programmes'?' active':'');
+  document.getElementById('tab-coh').className='tab'+(t==='cohorts'?' active':'');
+  if(t==='programmes') getEl('pc-content').innerHTML=`
+    <div class="section-hdr no-print"><div></div><button class="btn btn-primary" onclick="showAddProgramme()">+ Add Programme</button></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>ID</th><th>Programme Name</th><th>Type</th><th>Mode</th><th>Duration</th><th>Fee (USD)</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+      <tbody>${DB.programmes.map(p=>`<tr><td style="font-size:11px;color:var(--text-muted)">${esc(p.id)}</td><td><strong>${esc(p.name)}</strong></td><td style="font-size:12px">${esc(p.type)}</td><td><span class="badge badge-blue">${esc(p.mode)}</span></td><td style="font-size:12px">${esc(p.duration)}</td><td><strong>${fmtCur(p.fee)}</strong></td><td>${statusBadge(p.status)}</td><td class="no-print"><button class="btn btn-ghost btn-xs" onclick="toast('Edit: ${esc(p.id)}')">Edit</button></td></tr>`).join('')}</tbody>
+    </table></div>`;
+  else getEl('pc-content').innerHTML=`
+    <div class="section-hdr no-print"><div></div><button class="btn btn-primary" onclick="showAddCohort()">+ Add Cohort</button></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>ID</th><th>Cohort</th><th>Programme</th><th>Start</th><th>End</th><th>Instructor</th><th>Enrolled</th><th>Capacity</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+      <tbody>${DB.cohorts.map(c=>{const prog=DB.programmes.find(p=>p.id===c.programme);const pct=Math.round(c.enrolled/c.capacity*100);
+        return`<tr><td style="font-size:11px;color:var(--text-muted)">${esc(c.id)}</td><td><strong>${esc(c.name)}</strong></td><td style="font-size:12px">${esc(prog?.name||c.programme)}</td><td style="white-space:nowrap">${fmtDate(c.start)}</td><td style="white-space:nowrap">${fmtDate(c.end)}</td><td style="font-size:12px">${esc(c.instructor)}</td><td style="text-align:center"><strong>${c.enrolled}</strong></td><td style="text-align:center">${c.capacity}</td><td>${statusBadge(c.status)}</td><td class="no-print"><button class="btn btn-ghost btn-xs" onclick="toast('Edit: ${esc(c.id)}')">Edit</button></td></tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+}
+
+function showAddProgramme(){
+  createModal('Add Programme','<div class="form-grid">'+
+    fldGroup('prg-name','Programme Name','text',{ph:'e.g. Data Analytics Fundamentals',required:true})+
+    fldGroup('prg-type','Type','select','',{opts:'<option>Short Course</option><option>Professional Diploma</option><option>Executive Programme</option><option>Certificate</option><option>Workshop</option>'})+
+    fldGroup('prg-mode','Delivery Mode','select','',{opts:'<option>Online</option><option>Hybrid</option><option>In-Person</option>'})+
+    fldGroup('prg-dur','Duration','text',{ph:'e.g. 12 weeks'})+
+    fldGroup('prg-fee','Standard Fee (USD)','number',{ph:'0.00'})+
+    fldGroup('prg-status','Status','select','',{opts:'<option>Active</option><option>Planned</option><option>Archived</option>'})+
+  '</div>','saveProgramme()');
+}
+
+function saveProgramme(){
+  const name=getEl('prg-name')?.value;if(!name){toast('Name required','error');return;}
+  const id='PRG-'+String(DB.programmes.length+1).padStart(3,'0');
+  DB.programmes.push({id,name,type:getEl('prg-type')?.value,mode:getEl('prg-mode')?.value,duration:getEl('prg-dur')?.value,fee:parseFloat(getEl('prg-fee')?.value||0),currency:'USD',status:getEl('prg-status')?.value,created:new Date().toISOString().split('T')[0]});
+  closeModal();renderProgrammes();toast(`Programme ${id} created`);
+}
+
+function showAddCohort(){
+  createModal('Add Cohort','<div class="form-grid">'+
+    fldGroup('coh-prog','Programme','select','',{opts:DB.programmes.filter(p=>p.status==='Active').map(p=>`<option value="${p.id}">${p.name}</option>`).join('')})+
+    fldGroup('coh-name','Cohort Name','text',{ph:'e.g. DAF Cohort 9',required:true})+
+    fldGroup('coh-start','Start Date','date',{required:true})+
+    fldGroup('coh-end','End Date','date',{required:true})+
+    fldGroup('coh-cap','Capacity','number',{ph:'30',required:true})+
+    fldGroup('coh-inst','Lead Instructor','text',{ph:'Dr. Name'})+
+    fldGroup('coh-status','Status','select','',{opts:'<option>Planned</option><option>Enrolling</option><option>Active</option>'})+
+  '</div>','saveCohort()');
+}
+
+function saveCohort(){
+  const name=getEl('coh-name')?.value;const cap=parseInt(getEl('coh-cap')?.value||0);
+  if(!name||!cap){toast('Fill required fields','error');return;}
+  const id='COH-'+String(DB.cohorts.length+1).padStart(3,'0');
+  DB.cohorts.push({id,programme:getEl('coh-prog')?.value,name,start:getEl('coh-start')?.value,end:getEl('coh-end')?.value,capacity:cap,enrolled:0,status:getEl('coh-status')?.value,instructor:getEl('coh-inst')?.value});
+  closeModal();renderProgrammes();toast(`Cohort ${id} created`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LEARNERS
+   ═══════════════════════════════════════════════════════════════ */
+function renderLearners(search=''){
+  let data=DB.learners;
+  if(search)data=data.filter(l=>l.name.toLowerCase().includes(search.toLowerCase())||l.email.toLowerCase().includes(search.toLowerCase())||l.country.toLowerCase().includes(search.toLowerCase()));
+  getEl('content').innerHTML=`
+  <div class="page-title">Learner Enrolment</div>
+  <div class="page-sub">Manage registrations, payment status, and learner progress</div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi"><div class="kpi-label">Total Learners</div><div class="kpi-value">${DB.learners.length}</div></div>
+    <div class="kpi"><div class="kpi-label">Fully Paid</div><div class="kpi-value">${DB.learners.filter(l=>l.payStatus==='Paid').length}</div></div>
+    <div class="kpi amber"><div class="kpi-label">Partial</div><div class="kpi-value">${DB.learners.filter(l=>l.payStatus==='Partial').length}</div></div>
+    <div class="kpi red"><div class="kpi-label">Unpaid</div><div class="kpi-value">${DB.learners.filter(l=>l.payStatus==='Unpaid').length}</div></div>
+    <div class="kpi navy"><div class="kpi-label">Sponsored/ProBono</div><div class="kpi-value">${DB.learners.filter(l=>['Sponsored','Pro Bono'].includes(l.payStatus)).length}</div></div>
+  </div>
+  <div class="section-hdr no-print">
+    <div style="display:flex;gap:8px">
+      <input class="hdr-search" type="search" placeholder="Search by name, email, country…" oninput="renderLearners(this.value)" style="width:240px"/>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="exportLearnersCSV()">⬇ Export CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="showImportCSV('learners')">⬆ Import CSV</button>
+      <button class="btn btn-primary" onclick="showAddLearner()">+ Enrol Learner</button>
+    </div>
+  </div>
+  <div class="filters no-print">
+    <label>Programme:</label>
+    <select onchange="toast('Filter applied')"><option>All</option>${DB.programmes.map(p=>`<option>${p.name}</option>`).join('')}</select>
+    <label>Status:</label>
+    <select onchange="toast('Filter applied')"><option>All</option><option>Active</option><option>Registered</option><option>Graduated</option><option>Deferred</option><option>Withdrawn</option></select>
+    <label>Payment:</label>
+    <select onchange="toast('Filter applied')"><option>All</option><option>Paid</option><option>Partial</option><option>Unpaid</option><option>Sponsored</option><option>Pro Bono</option></select>
+    <label>Country:</label>
+    <select onchange="toast('Filter applied')"><option>All</option>${[...new Set(DB.learners.map(l=>l.country))].sort().map(c=>`<option>${c}</option>`).join('')}</select>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Country</th><th>Programme</th><th>Cohort</th><th>Enrolled</th><th>Pay Status</th><th>Amount Paid</th><th>Learner Status</th><th class="no-print">Actions</th></tr></thead>
+    <tbody>${data.map(l=>{const prog=DB.programmes.find(p=>p.id===l.programme);
+      return`<tr><td style="font-size:11px;color:var(--text-muted)">${esc(l.id)}</td><td><strong>${esc(l.name)}</strong></td><td style="font-size:12px">${esc(l.email)}</td><td><span class="badge badge-grey">${esc(l.country)}</span></td><td style="font-size:12px">${esc(prog?.name?.split(' ').slice(0,3).join(' ')||l.programme)}</td><td style="font-size:11px">${esc(l.cohort)}</td><td style="white-space:nowrap">${fmtDate(l.enrolled)}</td><td>${statusBadge(l.payStatus)}</td><td>${l.amount?fmtCur(l.amount,l.currency):'—'}</td><td>${statusBadge(l.status)}</td><td class="no-print"><button class="btn btn-ghost btn-xs" onclick="viewLearner('${esc(l.id)}')">View</button></td></tr>`;
+    }).join('')}</tbody>
+  </table></div>
+  <div style="margin-top:12px;font-size:12px;color:var(--text-muted);text-align:right">Showing ${data.length} of ${DB.learners.length} learners</div>`;
+}
+
+function viewLearner(id){
+  const l=DB.learners.find(x=>x.id===id);if(!l)return;
+  const prog=DB.programmes.find(p=>p.id===l.programme);
+  const outstanding=(prog?.fee||0)-l.amount;
+  createModal(`Learner Record — ${l.name}`,`
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Learner ID</span>${esc(l.id)}</div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Status</span>${statusBadge(l.status)}</div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Full Name</span><strong>${esc(l.name)}</strong></div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Email</span>${esc(l.email)}</div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Country</span>${esc(l.country)}</div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Programme</span>${esc(prog?.name||l.programme)}</div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Cohort</span>${esc(l.cohort)}</div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Enrolled</span>${fmtDate(l.enrolled)}</div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Payment Status</span>${statusBadge(l.payStatus)}</div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Amount Paid</span><strong>${fmtCur(l.amount,l.currency)}</strong></div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Programme Fee</span>${fmtCur(prog?.fee||0)}</div>
+    <div><span style="color:var(--text-muted);font-size:11px;font-weight:600;display:block">Outstanding</span>${outstanding>0?`<strong style="color:var(--red)">${fmtCur(outstanding)}</strong>`:'<span style="color:var(--green)">Nil</span>'}</div>
+  </div>`,null,true);
+}
+
+function exportLearnersCSV(){
+  const rows=[['ID','Name','Email','Country','Programme','Cohort','Enrolled','Payment Status','Amount Paid','Currency','Learner Status']];
+  DB.learners.forEach(l=>{const p=DB.programmes.find(x=>x.id===l.programme);rows.push([l.id,l.name,l.email,l.country,p?.name||l.programme,l.cohort,l.enrolled,l.payStatus,l.amount,l.currency,l.status])});
+  dlCSV(rows,'learners_export.csv');toast('Learner data exported');
+}
+
+function showAddLearner(){
+  createModal('Enrol Learner','<div class="form-grid">'+
+    fldGroup('lrn-name','Full Name','text',{ph:'Full name',required:true})+
+    fldGroup('lrn-email','Email Address','email',{ph:'email@example.com',required:true})+
+    fldGroup('lrn-country','Country','text',{ph:'e.g. Ghana',required:true})+
+    fldGroup('lrn-prog','Programme','select','',{opts:DB.programmes.filter(p=>p.status==='Active').map(p=>`<option value="${p.id}">${p.name}</option>`).join('')})+
+    fldGroup('lrn-cohort','Cohort','select','',{opts:DB.cohorts.filter(c=>c.status==='Active'||c.status==='Enrolling').map(c=>`<option value="${c.id}">${c.name}</option>`).join('')})+
+    fldGroup('lrn-paytype','Enrolment Type','select','',{opts:'<option>Full Payment</option><option>Instalment Payment</option><option>Sponsored</option><option>Pro Bono</option><option>Scholarship</option><option>Guest Participant</option>'})+
+    fldGroup('lrn-pay-status','Payment Status','select','',{opts:'<option>Paid</option><option>Partial</option><option>Unpaid</option><option>Sponsored</option><option>Pro Bono</option>'})+
+    fldGroup('lrn-amount','Amount Paid','number',{ph:'0.00'})+
+    fldGroup('lrn-currency','Currency','select','',{opts:'<option>USD</option><option>GBP</option><option>EUR</option><option>GHS</option><option>NGN</option>'})+
+    fldGroup('lrn-ref','Payment Reference','text',{ph:'REF-XXXX'})+
+  '</div>','saveLearner()');
+}
+
+function saveLearner(){
+  const name=getEl('lrn-name')?.value;const email=getEl('lrn-email')?.value;const country=getEl('lrn-country')?.value;
+  if(!name||!email||!country){toast('Fill required fields','error');return;}
+  if(DB.learners.find(l=>l.email===email)){toast('Email already registered','error');return;}
+  const id='LRN-'+String(DB.learners.length+1).padStart(4,'0');
+  DB.learners.push({id,name,email,country,programme:getEl('lrn-prog')?.value,cohort:getEl('lrn-cohort')?.value,status:'Registered',payStatus:getEl('lrn-pay-status')?.value,amount:parseFloat(getEl('lrn-amount')?.value||0),currency:getEl('lrn-currency')?.value,enrolled:new Date().toISOString().split('T')[0]});
+  closeModal();renderLearners();updateBadges();toast(`Learner ${id} enrolled`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GRADUATES & CERTIFICATES
+   ═══════════════════════════════════════════════════════════════ */
+function renderGraduates(){
+  const issued=DB.graduates.filter(g=>g.certStatus==='Issued').length;
+  const pending=DB.graduates.filter(g=>g.certStatus==='Pending').length;
+  getEl('content').innerHTML=`
+  <div class="page-title">Graduates & Certificates</div>
+  <div class="page-sub">Manage graduation records and certificate issuance</div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi"><div class="kpi-label">Total Graduates</div><div class="kpi-value">${DB.graduates.length}</div></div>
+    <div class="kpi"><div class="kpi-label">Certificates Issued</div><div class="kpi-value">${issued}</div></div>
+    <div class="kpi amber"><div class="kpi-label">Certificates Pending</div><div class="kpi-value">${pending}</div></div>
+    <div class="kpi navy"><div class="kpi-label">Verified</div><div class="kpi-value">${DB.graduates.filter(g=>g.verifyStatus==='Verified').length}</div></div>
+  </div>
+  <div class="section-hdr no-print">
+    <div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" onclick="exportGraduatesCSV()">⬇ Export Register</button>
+      <button class="btn btn-primary" onclick="showAddGraduate()">+ Add Graduate</button>
+    </div>
+  </div>
+  <div class="filters no-print">
+    <label>Certificate Status:</label>
+    <select onchange="toast('Filter applied')"><option>All</option><option>Issued</option><option>Pending</option><option>Revoked</option></select>
+    <label>Programme:</label>
+    <select onchange="toast('Filter applied')"><option>All</option>${DB.programmes.map(p=>`<option>${p.name}</option>`).join('')}</select>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Graduate ID</th><th>Name</th><th>Email</th><th>Programme</th><th>Cohort</th><th>Grad Date</th><th>Certificate No.</th><th>Cert Status</th><th>Cert Date</th><th>Verify</th><th class="no-print">Actions</th></tr></thead>
+    <tbody>${DB.graduates.map(g=>{const prog=DB.programmes.find(p=>p.id===g.programme);
+      return`<tr><td style="font-size:11px;color:var(--text-muted)">${esc(g.id)}</td><td><strong>${esc(g.name)}</strong></td><td style="font-size:12px">${esc(g.email)}</td><td style="font-size:12px">${esc(prog?.name?.split(' ').slice(0,3).join(' ')||g.programme)}</td><td style="font-size:11px">${esc(g.cohort)}</td><td style="white-space:nowrap">${fmtDate(g.gradDate)}</td><td><code style="font-size:11px;background:var(--bg);padding:2px 6px;border-radius:4px">${esc(g.certNo)}</code></td><td>${statusBadge(g.certStatus)}</td><td style="white-space:nowrap">${g.certDate?fmtDate(g.certDate):'—'}</td><td>${statusBadge(g.verifyStatus)}</td><td class="no-print"><button class="btn btn-ghost btn-xs" onclick="toast('View cert: ${esc(g.certNo)}')">View</button>${g.certStatus==='Pending'?`<button class="btn btn-primary btn-xs" onclick="issueCert('${esc(g.id)}')">Issue</button>`:''}</td></tr>`;
+    }).join('')}</tbody>
+  </table></div>`;
+}
+
+function issueCert(id){
+  const g=DB.graduates.find(x=>x.id===id);if(!g)return;
+  g.certStatus='Issued';g.certDate=new Date().toISOString().split('T')[0];g.verifyStatus='Verified';
+  renderGraduates();toast(`Certificate ${g.certNo} issued`);
+}
+
+function exportGraduatesCSV(){
+  const rows=[['Graduate ID','Name','Email','Programme','Cohort','Grad Date','Certificate No','Cert Status','Cert Date','Verify Status']];
+  DB.graduates.forEach(g=>{const p=DB.programmes.find(x=>x.id===g.programme);rows.push([g.id,g.name,g.email,p?.name||g.programme,g.cohort,g.gradDate,g.certNo,g.certStatus,g.certDate,g.verifyStatus])});
+  dlCSV(rows,'graduates_register.csv');toast('Graduate register exported');
+}
+
+function showAddGraduate(){
+  const nextSeq=String(DB.graduates.length+1).padStart(3,'0');
+  const suggestCertNo=`SIA-2025-DAF-${nextSeq}`;
+  createModal('Record Graduate','<div class="form-grid">'+
+    fldGroup('grd-learner','Learner ID','text',{ph:'LRN-XXXX'})+
+    fldGroup('grd-name','Full Name','text',{ph:'Full name',required:true})+
+    fldGroup('grd-email','Email','email',{ph:'email@example.com'})+
+    fldGroup('grd-prog','Programme','select','',{opts:DB.programmes.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')})+
+    fldGroup('grd-cohort','Cohort','text',{ph:'e.g. COH-001'})+
+    fldGroup('grd-date','Graduation Date','date',{required:true})+
+    fldGroup('grd-certno','Certificate Number','text',{ph:suggestCertNo,val:suggestCertNo})+
+    fldGroup('grd-certstatus','Certificate Status','select','',{opts:'<option>Pending</option><option>Issued</option>'})+
+  '</div>','saveGraduate()');
+}
+
+function saveGraduate(){
+  const name=getEl('grd-name')?.value;if(!name){toast('Name required','error');return;}
+  const certNo=getEl('grd-certno')?.value;
+  if(DB.graduates.find(g=>g.certNo===certNo)){toast('Certificate number already exists','error');return;}
+  const id='GRD-'+String(DB.graduates.length+1).padStart(3,'0');
+  const status=getEl('grd-certstatus')?.value;
+  DB.graduates.push({id,learner:getEl('grd-learner')?.value,name,email:getEl('grd-email')?.value,programme:getEl('grd-prog')?.value,cohort:getEl('grd-cohort')?.value,gradDate:getEl('grd-date')?.value,certNo,certStatus:status,certDate:status==='Issued'?new Date().toISOString().split('T')[0]:'',verifyStatus:status==='Issued'?'Verified':'Pending'});
+  closeModal();renderGraduates();toast(`Graduate ${id} recorded`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COMMUNITY DATABASE
+   ═══════════════════════════════════════════════════════════════ */
+function renderCommunity(search=''){
+  let data=DB.community;
+  if(search)data=data.filter(c=>c.name.toLowerCase().includes(search)||c.email.toLowerCase().includes(search)||c.country.toLowerCase().includes(search));
+  const subscribed=DB.community.filter(c=>c.status==='Subscribed').length;
+  getEl('content').innerHTML=`
+  <div class="page-title">Community Database</div>
+  <div class="page-sub">Manage community contacts and export for email marketing</div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi"><div class="kpi-label">Total Contacts</div><div class="kpi-value">${DB.community.length}</div></div>
+    <div class="kpi"><div class="kpi-label">Subscribed</div><div class="kpi-value">${subscribed}</div></div>
+    <div class="kpi red"><div class="kpi-label">Unsubscribed</div><div class="kpi-value">${DB.community.length-subscribed}</div></div>
+    <div class="kpi navy"><div class="kpi-label">Countries</div><div class="kpi-value">${[...new Set(DB.community.map(c=>c.country))].length}</div></div>
+  </div>
+  <div class="section-hdr no-print">
+    <div style="display:flex;gap:8px">
+      <input class="hdr-search" type="search" placeholder="Search contacts…" oninput="renderCommunity(this.value)" style="width:220px"/>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select class="btn btn-ghost btn-sm" onchange="exportCommunityCSV(this.value)" style="cursor:pointer">
+        <option value="">⬇ Export for…</option>
+        <option value="mailchimp">Mailchimp</option>
+        <option value="brevo">Brevo / Sendinblue</option>
+        <option value="mailerlite">MailerLite</option>
+        <option value="generic">Generic CSV</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="showImportCSV('community')">⬆ Import CSV</button>
+      <button class="btn btn-primary" onclick="showAddContact()">+ Add Contact</button>
+    </div>
+  </div>
+  <div class="filters no-print">
+    <label>Segment:</label>
+    <select onchange="toast('Filter applied')"><option>All Segments</option><option>Prospective Learners</option><option>Current Learners</option><option>Graduates</option><option>Alumni</option><option>Instructors</option><option>Partners</option><option>Corporate Clients</option><option>Newsletter</option></select>
+    <label>Country:</label>
+    <select onchange="toast('Filter applied')"><option>All</option>${[...new Set(DB.community.map(c=>c.country))].sort().map(c=>`<option>${c}</option>`).join('')}</select>
+    <label>Status:</label>
+    <select onchange="toast('Filter applied')"><option>All</option><option>Subscribed</option><option>Unsubscribed</option></select>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Country</th><th>Segment</th><th>Source</th><th>Status</th><th>Consent</th><th>Joined</th><th class="no-print">Actions</th></tr></thead>
+    <tbody>${data.map(c=>`<tr><td style="font-size:11px;color:var(--text-muted)">${esc(c.id)}</td><td><strong>${esc(c.name)}</strong></td><td style="font-size:12px">${esc(c.email)}</td><td><span class="badge badge-grey">${esc(c.country)}</span></td><td><span class="badge badge-blue">${esc(c.segment)}</span></td><td style="font-size:12px">${esc(c.source)}</td><td>${statusBadge(c.status)}</td><td style="text-align:center">${c.consent?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">✗</span>'}</td><td style="white-space:nowrap">${fmtDate(c.joined)}</td><td class="no-print"><button class="btn btn-ghost btn-xs" onclick="toast('Edit: ${esc(c.id)}')">Edit</button></td></tr>`).join('')}
+    </tbody>
+  </table></div>
+  <div style="margin-top:12px;font-size:12px;color:var(--text-muted);text-align:right">Showing ${data.length} contacts</div>`;
+}
+
+function exportCommunityCSV(format){
+  if(!format)return;
+  const subscribed=DB.community.filter(c=>c.status==='Subscribed'&&c.consent);
+  let rows;
+  if(format==='mailchimp')rows=[['Email Address','First Name','Last Name','TAGS'],...subscribed.map(c=>{const [fn,...ln]=c.name.split(' ');return[c.email,fn,ln.join(' '),c.segment]})];
+  else if(format==='brevo')rows=[['EMAIL','FIRSTNAME','LASTNAME','COUNTRY','SOURCE','SEGMENT'],...subscribed.map(c=>{const[fn,...ln]=c.name.split(' ');return[c.email,fn,ln.join(' '),c.country,c.source,c.segment]})];
+  else if(format==='mailerlite')rows=[['email','name','country','fields[segment]'],...subscribed.map(c=>[c.email,c.name,c.country,c.segment])];
+  else rows=[['ID','Name','Email','Country','Segment','Source','Status','Consent','Joined'],...subscribed.map(c=>[c.id,c.name,c.email,c.country,c.segment,c.source,c.status,c.consent,c.joined])];
+  dlCSV(rows,`community_${format}.csv`);toast(`Exported ${subscribed.length} subscribed contacts for ${format}`);
+}
+
+function showAddContact(){
+  createModal('Add Community Contact','<div class="form-grid">'+
+    fldGroup('con-name','Full Name','text',{ph:'Full name',required:true})+
+    fldGroup('con-email','Email Address','email',{ph:'email@example.com',required:true})+
+    fldGroup('con-country','Country','text',{ph:'e.g. Nigeria'})+
+    fldGroup('con-org','Organisation (optional)','text',{ph:'e.g. Acme Corp'})+
+    fldGroup('con-segment','Segment','select','',{opts:'<option>Prospective Learners</option><option>Current Learners</option><option>Graduates</option><option>Alumni</option><option>Instructors</option><option>Partners</option><option>Corporate Clients</option><option>Newsletter</option><option>Other</option>'})+
+    fldGroup('con-source','Source','select','',{opts:'<option>Website</option><option>Registration</option><option>Referral</option><option>Social Media</option><option>Event</option><option>Outreach</option><option>Staff</option>'})+
+    fldGroup('con-status','Subscription Status','select','',{opts:'<option>Subscribed</option><option>Unsubscribed</option>'})+
+    '<div class="form-group"><label><input type="checkbox" id="con-consent" checked style="width:auto;margin-right:6px"/>Consent given to receive communications</label></div>'+
+  '</div>','saveContact()');
+}
+
+function saveContact(){
+  const name=getEl('con-name')?.value;const email=getEl('con-email')?.value;
+  if(!name||!email){toast('Fill required fields','error');return;}
+  if(DB.community.find(c=>c.email===email)){toast('Email already exists','error');return;}
+  const id='COM-'+String(DB.community.length+1).padStart(3,'0');
+  DB.community.push({id,name,email,country:getEl('con-country')?.value||'Unknown',segment:getEl('con-segment')?.value,source:getEl('con-source')?.value,status:getEl('con-status')?.value,consent:getEl('con-consent')?.checked,joined:new Date().toISOString().split('T')[0]});
+  closeModal();renderCommunity();toast(`Contact ${id} added`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REPORTS
+   ═══════════════════════════════════════════════════════════════ */
+function renderReports(){
+  const totalInc=totals(DB.income.filter(i=>i.status!=='Waived'),'amount');
+  const totalExp=totals(DB.expenses,'amount');
+  const net=totalInc-totalExp;
+  getEl('content').innerHTML=`
+  <div class="page-title">Reports & Management Intelligence</div>
+  <div class="page-sub">Generate monthly, quarterly, and annual management reports</div>
+  <div class="tabs">
+    <div class="tab active" id="rpt-tab-monthly" onclick="showReport('monthly',this)">Monthly</div>
+    <div class="tab" id="rpt-tab-quarterly" onclick="showReport('quarterly',this)">Quarterly</div>
+    <div class="tab" id="rpt-tab-annual" onclick="showReport('annual',this)">Annual</div>
+    <div class="tab" id="rpt-tab-enrolment" onclick="showReport('enrolment',this)">Enrolment</div>
+    <div class="tab" id="rpt-tab-certs" onclick="showReport('certs',this)">Certificates</div>
+  </div>
+  <div class="filters no-print" style="margin-bottom:16px">
+    <label>Period:</label>
+    <select onchange="toast('Period filter applied')"><option>2025 Q2 (Apr–Jun)</option><option>2025 Q1 (Jan–Mar)</option><option>2025 Full Year</option></select>
+    <label>Programme:</label>
+    <select><option>All</option>${DB.programmes.map(p=>`<option>${p.name}</option>`).join('')}</select>
+    <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print Report</button>
+    <button class="btn btn-primary btn-sm" onclick="exportReportCSV()">⬇ Export Report</button>
+  </div>
+  <div id="report-body">
+    <!-- Monthly Report -->
+    <div class="report-header">
+      <div>
+        <img src="https://raw.githubusercontent.com/SIAnalyticsLab/si-analytics-academy/main/assets/logo.png" alt="SI Analytics" onerror="this.style.display='none'" style="height:36px"/>
+        <div style="font-size:18px;font-weight:700;margin-top:8px">Monthly Management Report</div>
+        <div class="report-meta">Period: June 2025 &nbsp;|&nbsp; Organisation: SI Analytics &nbsp;|&nbsp; Generated: ${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})}</div>
+      </div>
+      <div style="text-align:right;font-size:12px;opacity:.6">
+        <div>Prepared by: ${esc(currentUser.name)}</div>
+        <div>Role: ${esc(currentRole)}</div>
+        <div style="margin-top:4px;font-size:10px">DEMONSTRATION MODE — Synthetic Data</div>
+      </div>
+    </div>
+    <div class="report-body">
+      <p style="font-size:13px;color:var(--text-mid);line-height:1.7;margin-bottom:20px">This report provides a summary of SI Analytics' operational and financial performance for the reported period. All figures are presented in USD unless otherwise indicated. The organisation maintained positive financial performance with continued growth in learner enrolments and community database size.</p>
+      <h4 style="margin-bottom:12px;color:var(--navy)">Key Performance Indicators</h4>
+      <div class="stat-row">
+        <div class="stat-box"><div class="val">${fmtCur(totalInc)}</div><div class="lbl">Total Income YTD</div></div>
+        <div class="stat-box"><div class="val">${fmtCur(totalExp)}</div><div class="lbl">Total Expenses YTD</div></div>
+        <div class="stat-box"><div class="val">${fmtCur(net)}</div><div class="lbl">Net Balance</div></div>
+        <div class="stat-box"><div class="val">${DB.learners.length}</div><div class="lbl">Total Learners</div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="val">${DB.cohorts.filter(c=>c.status==='Active').length}</div><div class="lbl">Active Cohorts</div></div>
+        <div class="stat-box"><div class="val">${DB.graduates.length}</div><div class="lbl">Graduates</div></div>
+        <div class="stat-box"><div class="val">${DB.graduates.filter(g=>g.certStatus==='Issued').length}</div><div class="lbl">Certs Issued</div></div>
+        <div class="stat-box"><div class="val">${DB.community.length}</div><div class="lbl">Community Contacts</div></div>
+      </div>
+      <hr class="divider"/>
+      <h4 style="margin-bottom:12px">Income Statement</h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Category</th><th>Transactions</th><th>Amount (USD)</th><th>% of Total</th></tr></thead>
+        <tbody>
+          ${['Tuition Fee','Partial Payment','Sponsorship','Registration Fee','Consultation'].map(cat=>{
+            const recs=DB.income.filter(i=>i.category===cat&&i.status!=='Waived');
+            const amt=totals(recs,'amount');
+            const pct=totalInc?Math.round(amt/totalInc*100):0;
+            return`<tr><td>${esc(cat)}</td><td style="text-align:center">${recs.length}</td><td><strong>${fmtCur(amt)}</strong></td><td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:${pct}%"></div></div>${pct}%</div></td></tr>`;
+          }).join('')}
+          <tr style="background:var(--bg);font-weight:700"><td>TOTAL INCOME</td><td style="text-align:center">${DB.income.filter(i=>i.status!=='Waived').length}</td><td>${fmtCur(totalInc)}</td><td>100%</td></tr>
+        </tbody>
+      </table></div>
+      <hr class="divider"/>
+      <h4 style="margin-bottom:12px">Expense Summary</h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Category</th><th>Transactions</th><th>Amount (USD)</th><th>% of Total</th></tr></thead>
+        <tbody>
+          ${Object.entries(DB.expenses.reduce((m,e)=>{m[e.category]=(m[e.category]||{count:0,total:0});m[e.category].count++;m[e.category].total+=e.amount;return m},{})).sort((a,b)=>b[1].total-a[1].total).map(([cat,v])=>`<tr><td>${esc(cat)}</td><td style="text-align:center">${v.count}</td><td><strong>${fmtCur(v.total)}</strong></td><td>${totalExp?Math.round(v.total/totalExp*100):0}%</td></tr>`).join('')}
+          <tr style="background:var(--bg);font-weight:700"><td>TOTAL EXPENSES</td><td style="text-align:center">${DB.expenses.length}</td><td>${fmtCur(totalExp)}</td><td>100%</td></tr>
+        </tbody>
+      </table></div>
+      <hr class="divider"/>
+      <h4 style="margin-bottom:12px">Enrolment Summary</h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Programme</th><th>Active Cohorts</th><th>Learners</th><th>Paid</th><th>Partial</th><th>Unpaid</th><th>Revenue</th></tr></thead>
+        <tbody>${DB.programmes.map(p=>{
+          const pLearners=DB.learners.filter(l=>l.programme===p.id);
+          const pCohorts=DB.cohorts.filter(c=>c.programme===p.id&&(c.status==='Active'||c.status==='Enrolling'));
+          const pInc=totals(DB.income.filter(i=>i.programme===p.id&&i.status!=='Waived'),'amount');
+          return`<tr><td><strong>${esc(p.name)}</strong></td><td style="text-align:center">${pCohorts.length}</td><td style="text-align:center">${pLearners.length}</td><td style="text-align:center;color:var(--green)">${pLearners.filter(l=>l.payStatus==='Paid').length}</td><td style="text-align:center;color:var(--amber)">${pLearners.filter(l=>l.payStatus==='Partial').length}</td><td style="text-align:center;color:var(--red)">${pLearners.filter(l=>l.payStatus==='Unpaid').length}</td><td><strong>${fmtCur(pInc)}</strong></td></tr>`;
+        }).join('')}</tbody>
+      </table></div>
+      <hr class="divider"/>
+      <div style="font-size:11px;color:var(--text-muted);text-align:center">SI Analytics — Enterprise Management System &nbsp;|&nbsp; Report generated ${new Date().toLocaleString()} &nbsp;|&nbsp; Demonstration Mode</div>
+    </div>
+  </div>`;
+}
+
+function showReport(type,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active');
+  const reportBody=getEl('report-body');
+  const titles={monthly:'Monthly Management Report',quarterly:'Quarterly Operations Report',annual:'Annual Organisational Performance Report',enrolment:'Enrolment Summary Report',certs:'Certificate Issuance Report'};
+  const period={monthly:'June 2025',quarterly:'2025 Q2 (April–June)',annual:'Full Year 2025',enrolment:'2025 YTD',certs:'2025 YTD'};
+  if(!reportBody)return;
+  reportBody.querySelector('.report-header div div:first-child+div').textContent=titles[type];
+  toast(`${titles[type]} generated`);
+}
+
+function exportReportCSV(){
+  const rows=[['Report','Monthly Management Report — June 2025'],['Organisation','SI Analytics'],['Generated',new Date().toISOString()],[''],['INCOME',''],['Total Income',totals(DB.income.filter(i=>i.status!=='Waived'),'amount')],['Total Expenses',totals(DB.expenses,'amount')],['Net Balance',totals(DB.income.filter(i=>i.status!=='Waived'),'amount')-totals(DB.expenses,'amount')],[''],['LEARNERS',''],['Total',DB.learners.length],['Paid',DB.learners.filter(l=>l.payStatus==='Paid').length],['Partial',DB.learners.filter(l=>l.payStatus==='Partial').length],['Unpaid',DB.learners.filter(l=>l.payStatus==='Unpaid').length]];
+  dlCSV(rows,'management_report.csv');toast('Report exported to CSV');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CERTIFICATE VERIFICATION
+   ═══════════════════════════════════════════════════════════════ */
+function renderVerify(){
+  getEl('content').innerHTML=`
+  <div class="page-title">Certificate Verification</div>
+  <div class="page-sub">Verify the authenticity of SI Analytics certificates by entering a certificate number</div>
+  <div class="verify-box">
+    <div class="card">
+      <h3 style="margin-bottom:8px">Verify a Certificate</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px">Enter the certificate number printed on the certificate to verify its authenticity and view the graduate record.</p>
+      <div class="verify-input-row">
+        <input type="text" id="cert-input" placeholder="e.g. SIA-2025-DAF-001" oninput="this.value=this.value.toUpperCase()"/>
+        <button class="btn btn-primary" onclick="verifyCert()">Verify</button>
+      </div>
+      <div id="cert-result"></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h4 style="margin-bottom:12px">All Issued Certificates</h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Certificate No.</th><th>Graduate</th><th>Programme</th><th>Issued</th><th>Status</th></tr></thead>
+        <tbody>${DB.graduates.filter(g=>g.certStatus==='Issued').map(g=>{const p=DB.programmes.find(x=>x.id===g.programme);return`<tr><td><code style="font-size:11px;background:var(--bg);padding:2px 6px;border-radius:4px">${esc(g.certNo)}</code></td><td>${esc(g.name)}</td><td style="font-size:12px">${esc(p?.name||g.programme)}</td><td>${fmtDate(g.certDate)}</td><td>${statusBadge(g.verifyStatus)}</td></tr>`}).join('')}</tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+
+function verifyCert(){
+  const input=getEl('cert-input')?.value?.trim().toUpperCase();
+  const result=getEl('cert-result');if(!result)return;
+  if(!input){result.innerHTML='<div class="cert-result invalid"><h4>⚠ Please enter a certificate number</h4></div>';return;}
+  const g=DB.graduates.find(x=>x.certNo===input);
+  const prog=g?DB.programmes.find(p=>p.id===g.programme):null;
+  if(g&&g.certStatus==='Issued'){
+    result.innerHTML=`<div class="cert-result valid">
+      <h4>✓ Certificate Verified</h4>
+      <div class="cert-field"><span>Certificate No.</span><strong>${esc(g.certNo)}</strong></div>
+      <div class="cert-field"><span>Graduate Name</span><strong>${esc(g.name)}</strong></div>
+      <div class="cert-field"><span>Programme</span>${esc(prog?.name||g.programme)}</div>
+      <div class="cert-field"><span>Cohort</span>${esc(g.cohort)}</div>
+      <div class="cert-field"><span>Graduation Date</span>${fmtDate(g.gradDate)}</div>
+      <div class="cert-field"><span>Certificate Issued</span>${fmtDate(g.certDate)}</div>
+      <div class="cert-field"><span>Issuing Organisation</span>Strategic Insights and Analytics</div>
+      <div class="cert-field"><span>Verification Status</span>${statusBadge(g.verifyStatus)}</div>
+    </div>`;
+  } else if(g&&g.certStatus==='Pending'){
+    result.innerHTML=`<div class="cert-result invalid"><h4>⏳ Certificate Pending</h4><p style="font-size:13px;margin-top:8px">This certificate has been registered but has not yet been formally issued. Please contact SI Analytics at <a href="https://www.sianalytics.org">sianalytics.org</a> for further information.</p></div>`;
+  } else {
+    result.innerHTML=`<div class="cert-result invalid"><h4>✗ Certificate Not Found</h4><p style="font-size:13px;margin-top:8px">No certificate matching <strong>${esc(input)}</strong> was found in our records. Please check the number and try again, or contact SI Analytics at <a href="https://www.sianalytics.org">sianalytics.org</a> to verify.</p></div>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SETTINGS
+   ═══════════════════════════════════════════════════════════════ */
+function renderSettings(){
+  getEl('content').innerHTML=`
+  <div class="page-title">Organisation Settings</div>
+  <div class="page-sub">Configure SI Analytics organisation profile and platform settings</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="margin-bottom:16px">Organisation Profile</h3>
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="form-group"><label>Organisation Name</label><input type="text" value="Strategic Insights and Analytics"/></div>
+        <div class="form-group"><label>Display Name</label><input type="text" value="SI Analytics"/></div>
+        <div class="form-group"><label>Website</label><input type="url" value="https://www.sianalytics.org"/></div>
+        <div class="form-group"><label>Contact Email</label><input type="email" value="info@sianalytics.org"/></div>
+        <div class="form-group"><label>Default Currency</label><select><option selected>USD</option><option>GBP</option><option>EUR</option><option>GHS</option></select></div>
+        <div class="form-group"><label>Time Zone</label><select><option>UTC+0 (London / Accra / Freetown)</option><option>UTC+1 (Lagos / Nairobi region)</option><option>UTC+3 (East Africa)</option></select></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px" onclick="toast('Settings saved')">Save Changes</button>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:16px">Branding</h3>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Organisation Logo URL</label>
+        <input type="url" value="https://raw.githubusercontent.com/SIAnalyticsLab/si-analytics-academy/main/assets/logo.png"/>
+        <div class="field-hint">Use a publicly accessible raw image URL</div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Primary Colour</label>
+        <div style="display:flex;gap:8px;align-items:center"><input type="color" value="#0D1B3E" style="width:48px;height:36px;padding:2px"/><input type="text" value="#0D1B3E" style="width:100px"/></div>
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Secondary Colour</label>
+        <div style="display:flex;gap:8px;align-items:center"><input type="color" value="#1A9B8C" style="width:48px;height:36px;padding:2px"/><input type="text" value="#1A9B8C" style="width:100px"/></div>
+      </div>
+      <button class="btn btn-ghost" onclick="toast('Branding preview applied — save to persist')">Preview</button>
+      <button class="btn btn-primary" style="margin-left:8px" onclick="toast('Branding saved')">Save Branding</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <h3 style="margin-bottom:16px">Supabase Integration (Production Mode)</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Supabase Project URL</label>
+        <input type="url" id="sb-url" value="${SUPABASE_URL||''}" placeholder="https://yourproject.supabase.co"/>
+      </div>
+      <div class="form-group">
+        <label>Supabase Anon Key (public only)</label>
+        <input type="text" id="sb-key" value="${SUPABASE_ANON_KEY||''}" placeholder="eyJhbGciOi…"/>
+        <div class="field-hint">Never use the service-role key in a browser application</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding:12px;background:var(--amber-bg);border-radius:6px;font-size:12px;color:var(--amber)">
+      ⚠ <strong>Security Note:</strong> Only the public anon key may be stored here. Row-Level Security policies in Supabase protect your data. Never commit service-role keys to GitHub Pages or any public repository.
+    </div>
+    <button class="btn btn-primary" style="margin-top:12px" onclick="toast('Configuration saved — reload to apply')">Save Configuration</button>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:16px">Certificate Numbering Pattern</h3>
+    <div class="form-group" style="max-width:320px">
+      <label>Pattern</label>
+      <input type="text" value="SIA-{YEAR}-{PROG_CODE}-{SEQ}"/>
+      <div class="field-hint">Tokens: {YEAR} {PROG_CODE} {SEQ} — e.g. SIA-2025-DAF-001</div>
+    </div>
+    <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="toast('Pattern saved')">Save Pattern</button>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   USERS & ROLES
+   ═══════════════════════════════════════════════════════════════ */
+function renderUsers(){
+  getEl('content').innerHTML=`
+  <div class="page-title">Users & Roles</div>
+  <div class="page-sub">Manage user accounts and role-based access permissions</div>
+  <div class="section-hdr no-print"><div></div><button class="btn btn-primary" onclick="showAddUser()">+ Invite User</button></div>
+  <div class="tbl-wrap" style="margin-bottom:24px"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th class="no-print">Actions</th></tr></thead>
+    <tbody>${DB.users.map(u=>`<tr><td style="font-size:11px;color:var(--text-muted)">${esc(u.id)}</td><td><strong>${esc(u.name)}</strong></td><td style="font-size:12px">${esc(u.email)}</td><td><span class="badge badge-navy">${esc(u.role)}</span></td><td>${statusBadge(u.status)}</td><td>${fmtDate(u.lastLogin)}</td><td class="no-print"><button class="btn btn-ghost btn-xs" onclick="toast('Edit: ${esc(u.id)}')">Edit</button>${u.status==='Active'?`<button class="btn btn-danger btn-xs" onclick="toast('User deactivated: ${esc(u.name)}','warning')">Deactivate</button>`:''}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <div class="card">
+    <h3 style="margin-bottom:16px">Role Permissions Matrix</h3>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Permission</th><th>Org Admin</th><th>Operations</th><th>Accounts</th><th>Admin Officer</th><th>Instructor</th><th>Viewer</th></tr></thead>
+      <tbody>
+        ${[['Executive Dashboard','✓','✓','✓','✓','✓','✓'],['Income Management','✓','✗','✓','✗','✗','✗'],['Expense Management','✓','✗','✓','✗','✗','✗'],['Programmes & Cohorts','✓','✓','✗','✗','View','✗'],['Learner Enrolment','✓','✓','View','✓','View','✗'],['Graduates & Certs','✓','✓','✗','✓','✗','✗'],['Community Database','✓','✓','✗','✓','✗','✗'],['Reports','✓','✓','✓','✗','✗','✓'],['Certificate Verify','✓','✓','✓','✓','✓','✓'],['Organisation Settings','✓','✗','✗','✗','✗','✗'],['Users & Roles','✓','✗','✗','✗','✗','✗']].map(([perm,...vals])=>`<tr><td><strong>${esc(perm)}</strong></td>${vals.map(v=>`<td style="text-align:center;color:${v==='✓'?'var(--green)':v==='✗'?'var(--red)':'var(--amber)'}"><strong>${esc(v)}</strong></td>`).join('')}</tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
+function showAddUser(){
+  createModal('Invite User','<div class="form-grid">'+
+    fldGroup('usr-name','Full Name','text',{ph:'Full name',required:true})+
+    fldGroup('usr-email','Email Address','email',{ph:'email@sianalytics.org',required:true})+
+    fldGroup('usr-role','Role','select','',{opts:'<option>Org Admin</option><option>Operations Manager</option><option>Accounts Officer</option><option>Admin Officer</option><option>Instructor</option><option>Viewer</option>'})+
+  '</div>','saveUser()');
+}
+
+function saveUser(){
+  const name=getEl('usr-name')?.value;const email=getEl('usr-email')?.value;
+  if(!name||!email){toast('Fill required fields','error');return;}
+  if(DB.users.find(u=>u.email===email)){toast('Email already exists','error');return;}
+  const id='USR-'+String(DB.users.length+1).padStart(3,'0');
+  DB.users.push({id,name,email,role:getEl('usr-role')?.value,status:'Active',lastLogin:'—'});
+  closeModal();renderUsers();toast(`Invitation sent to ${email}`);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODAL & FORM UTILITIES
+   ═══════════════════════════════════════════════════════════════ */
+function fldLabel(label){return`<label>${esc(label)}</label>`}
+function fldGroup(id,label,type,opts,extra={}){
+  const req=extra.required?' required':'';
+  const ph=extra.ph?`placeholder="${esc(extra.ph)}"`:'';
+  const val=extra.val?`value="${esc(extra.val)}"`:'';
+  if(type==='select')return`<div class="form-group"><label>${esc(label)}</label><select id="${id}"${req}>${opts?.opts||opts||''}</select></div>`;
+  if(type==='date')return`<div class="form-group"><label>${esc(label)}</label><input type="date" id="${id}" ${val}${req}/></div>`;
+  return`<div class="form-group"><label>${esc(label)}</label><input type="${type}" id="${id}" ${ph} ${val}${req}/></div>`;
+}
+function createModal(title,body,saveFn,readOnly=false){
+  const btns=readOnly?`<button class="btn btn-ghost" onclick="closeModal()">Close</button>`:
+    `<button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="${saveFn}">Save Record</button>`;
+  document.body.insertAdjacentHTML('beforeend',`
+  <div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-hdr"><h3>${esc(title)}</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+      <div class="modal-body">${body}</div>
+      <div class="modal-ftr">${btns}</div>
+    </div>
+  </div>`);
+}
+function closeModal(){const m=getEl('modal-bg');if(m)m.remove()}
+
+/* ═══════════════════════════════════════════════════════════════
+   CSV IMPORT DIALOG
+   ═══════════════════════════════════════════════════════════════ */
+function showImportCSV(type){
+  const templates={
+    learners:'ID,Name,Email,Country,Programme,Cohort,PaymentStatus,AmountPaid,Currency,LearnerStatus',
+    community:'ID,Name,Email,Country,Segment,Source,SubscriptionStatus,ConsentGiven,DateJoined',
+  };
+  createModal(`Import ${type.charAt(0).toUpperCase()+type.slice(1)} via CSV`,`
+  <div style="margin-bottom:16px;padding:12px;background:var(--bg);border-radius:6px;font-size:12px">
+    <strong>CSV Template Headers:</strong><br/>
+    <code style="display:block;margin-top:8px;word-break:break-all;color:var(--teal-dim)">${templates[type]||'ID,Name,Email'}</code>
+    <button class="btn btn-ghost btn-xs" style="margin-top:10px" onclick="dlCSV([[...`${templates[type]||'ID,Name,Email'}`.split(',')]],`${type}_template.csv`);toast('Template downloaded')">⬇ Download Template</button>
+  </div>
+  <div class="form-group">
+    <label>Select CSV File</label>
+    <input type="file" accept=".csv" id="csv-file" onchange="previewCSV(this,'${type}')"/>
+  </div>
+  <div id="csv-preview" style="margin-top:12px;font-size:12px;color:var(--text-muted)">Select a file to preview records before importing.</div>
+  <div style="margin-top:12px;padding:10px;background:var(--amber-bg);border-radius:6px;font-size:11px;color:var(--amber)">⚠ Duplicate emails will be rejected. Required fields must be populated. Review all records before importing.</div>`,
+  `confirmImport('${type}')`);
+}
+
+function previewCSV(input,type){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.split('\n').filter(l=>l.trim());
+    const preview=getEl('csv-preview');
+    preview.innerHTML=`<strong>Preview: ${lines.length-1} records detected</strong><br/><span style="color:var(--green)">✓ File loaded — click "Save Record" to import</span>`;
+  };
+  reader.readAsText(file);
+}
+
+function confirmImport(type){
+  toast(`CSV import completed — ${type} records processed (demo mode)`);
+  closeModal();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CSV DOWNLOAD UTILITY
+   ═══════════════════════════════════════════════════════════════ */
+function dlCSV(rows,filename){
+  const csv=rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   KEYBOARD NAVIGATION
+   ═══════════════════════════════════════════════════════════════ */
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* INIT */
+console.log('SI Analytics EMS — Demonstration Mode. Set SUPABASE_URL and SUPABASE_ANON_KEY for production.');
+</script>
+</body>
+</html>

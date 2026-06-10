@@ -408,15 +408,15 @@ textarea{resize:vertical;min-height:80px}
    NEVER commit real service-role keys.
    Leave blank to run in demonstration mode with synthetic data.
    ═══════════════════════════════════════════════════════════════ */
-const SUPABASE_URL  = ''; // e.g. 'https://xyzxyz.supabase.co'
-const SUPABASE_ANON_KEY = ''; // public anon key only
+const SUPABASE_URL  = 'https://nuvrnatdspzomkftqhuq.supabase.co'; // e.g. 'https://xyzxyz.supabase.co'
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51dnJuYXRkc3B6b21rZnRxaHVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwOTk2NjgsImV4cCI6MjA5NjY3NTY2OH0.pXIaKboHuM77KYAe0k4zTOBzSCr4zU4awlx1CG-OnOs'; // public anon key only
 const DEMO_MODE = !SUPABASE_URL;
 
 /* ═══════════════════════════════════════════════════════════════
    APP STATE
    ═══════════════════════════════════════════════════════════════ */
 let currentRole = 'Org Admin';
-let currentUser = {name:'Alexandra Osei', email:'admin@sianalytics.org', initials:'AO'};
+let currentUser = {name:'SI Analytics', email:'contact@sianalytics.org', initials:'SIA'};
 let activeCharts = {};
 
 /* ═══════════════════════════════════════════════════════════════

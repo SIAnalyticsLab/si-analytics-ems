@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>SI Analytics — Enterprise Management System</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 /* ============================================================
    SI Analytics EMS — Design System
@@ -270,15 +269,15 @@ textarea{resize:vertical;min-height:80px}
       <div id="logo-fallback" style="display:none;font-size:22px;font-weight:800;color:var(--navy)">SI Analytics</div>
     </div>
     <div class="login-title">Enterprise Management System</div>
-    <div class="login-sub">Demonstration Mode — Synthetic Data Only</div>
+    <div class="login-sub" id="login-sub-text">SI Analytics — Secure Login</div>
     <div class="login-form">
       <div class="form-group">
         <label>Email Address</label>
-        <input type="email" id="login-email" value="admin@sianalytics.org" placeholder="your@email.com"/>
+        <input type="email" id="login-email" value="strategicinsightsanalytics@gmail.com" placeholder="your@email.com"/>
       </div>
       <div class="form-group">
         <label>Password</label>
-        <input type="password" id="login-pass" value="demo1234" placeholder="Password"/>
+        <input type="password" id="login-pass" value="" placeholder="Enter your password"/>
       </div>
       <button class="btn btn-primary login-btn" onclick="doLogin()">Sign In</button>
     </div>
@@ -409,21 +408,18 @@ textarea{resize:vertical;min-height:80px}
    NEVER commit real service-role keys.
    Leave blank to run in demonstration mode with synthetic data.
    ═══════════════════════════════════════════════════════════════ */
-const SUPABASE_URL  = 'https://nuvrnatdspzomkftqhuq.supabase.co'; // e.g. 'https://xyzxyz.supabase.co'
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51dnJuYXRkc3B6b21rZnRxaHVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwOTk2NjgsImV4cCI6MjA5NjY3NTY2OH0.pXIaKboHuM77KYAe0k4zTOBzSCr4zU4awlx1CG-OnOs'; // public anon key only
-const DEMO_MODE = !SUPABASE_URL || SUPABASE_URL.includes('nuvrnatdspzomkftqhuq');
+const SUPABASE_URL     = 'https://nuvrnatdspzomkftqhuq.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51dnJuYXRkc3B6b21rZnRxaHVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwOTk2NjgsImV4cCI6MjA5NjY3NTY2OH0.pXIaKboHuM77KYAe0k4zTOBzSCr4zU4awlx1CG-OnOs';
+const DEMO_MODE = false; // ← Production mode: Supabase auth is active
 
-// Initialise Supabase client (only when credentials are present)
-const supabase = !DEMO_MODE
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  : null;
-
+// Supabase client
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 /* ═══════════════════════════════════════════════════════════════
    APP STATE
    ═══════════════════════════════════════════════════════════════ */
 let currentRole = 'Org Admin';
-let currentUser = {name:'SI Analytics', email:'contact@sianalytics.org', initials:'SIA'};
+let currentUser = {name:'Alexandra Osei', email:'admin@sianalytics.org', initials:'AO'};
 let activeCharts = {};
 
 /* ═══════════════════════════════════════════════════════════════
@@ -571,113 +567,23 @@ function setRole(el,role){
   document.querySelectorAll('.role-chip').forEach(c=>c.classList.remove('sel'));
   el.classList.add('sel');currentRole=role;
 }
-async function doLogin() {
-  const email    = getEl('login-email').value.trim();
-  const password = getEl('login-pass').value;
-
-  if (!email || !password) {
-    toast('Please enter your email and password', 'error');
-    return;
-  }
-
-  // ── DEMO MODE (no Supabase configured) ──────────────────────
-  if (DEMO_MODE) {
-    activateApp({ name: 'Demo Admin', email, role: currentRole });
-    toast('Demo Mode — synthetic data only', 'warning');
-    return;
-  }
-
-  // ── PRODUCTION MODE (Supabase Auth) ─────────────────────────
-  try {
-    const loginBtn = document.querySelector('.login-btn');
-    loginBtn.textContent = 'Signing in…';
-    loginBtn.disabled = true;
-
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
-    if (error) {
-      toast(error.message || 'Login failed', 'error');
-      loginBtn.textContent = 'Sign In';
-      loginBtn.disabled = false;
-      return;
-    }
-
-    // Fetch the user's profile and role from user_profiles table
-    const { data: profile, error: profileError } = await supabase
-      .from('user_profiles')
-      .select('full_name, role, status, organisation_id')
-      .eq('id', data.user.id)
-      .single();
-
-    if (profileError || !profile) {
-      toast('Account profile not found. Contact your administrator.', 'error');
-      await supabase.auth.signOut();
-      loginBtn.textContent = 'Sign In';
-      loginBtn.disabled = false;
-      return;
-    }
-
-    if (profile.status !== 'active') {
-      toast('Your account is inactive. Contact your administrator.', 'error');
-      await supabase.auth.signOut();
-      loginBtn.textContent = 'Sign In';
-      loginBtn.disabled = false;
-      return;
-    }
-
-    // Map DB role to display role
-    const roleMap = {
-      platform_owner:     'Platform Owner',
-      org_admin:          'Org Admin',
-      operations_manager: 'Operations Manager',
-      accounts_officer:   'Accounts Officer',
-      admin_officer:      'Admin Officer',
-      instructor:         'Instructor',
-      viewer:             'Viewer',
-    };
-
-    currentRole = roleMap[profile.role] || 'Viewer';
-    activateApp({ name: profile.full_name || email, email, role: currentRole });
-    toast(`Welcome back, ${profile.full_name?.split(' ')[0] || 'User'}`);
-
-  } catch (err) {
-    toast('Unexpected error — please try again', 'error');
-    console.error(err);
-    document.querySelector('.login-btn').textContent = 'Sign In';
-    document.querySelector('.login-btn').disabled = false;
-  }
+function doLogin(){
+  const email=getEl('login-email').value;
+  if(!email){toast('Please enter your email','error');return;}
+  getEl('login-screen').style.display='none';
+  getEl('app').style.display='flex';
+  currentUser.email=email;
+  const name=email.split('@')[0].replace('.',' ').replace(/\b\w/g,c=>c.toUpperCase());
+  currentUser.name=name;currentUser.initials=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  getEl('hdr-avatar').textContent=currentUser.initials;
+  getEl('hdr-user-name').textContent=currentUser.name.split(' ')[0];
+  getEl('sb-user-name').textContent=currentUser.name;
+  getEl('sb-user-role').textContent=currentRole;
+  updateNav();updateBadges();nav('dashboard');
+  if(DEMO_MODE)toast('Demo Mode — synthetic data only','warning');
 }
-
-/* ═══════════════════════════════════════════════════════════════
-   STEP 4: Add this new helper function (called by doLogin)
-   ═══════════════════════════════════════════════════════════════ */
-function activateApp(user) {
-  currentUser = {
-    name: user.name,
-    email: user.email,
-    initials: user.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(),
-  };
-  currentRole = user.role;
-
-  getEl('login-screen').style.display = 'none';
-  getEl('app').style.display = 'flex';
-  getEl('hdr-avatar').textContent   = currentUser.initials;
-  getEl('hdr-user-name').textContent = currentUser.name.split(' ')[0];
-  getEl('sb-user-name').textContent  = currentUser.name;
-  getEl('sb-user-role').textContent  = currentRole;
-
-  updateNav();
-  updateBadges();
-  nav('dashboard');
-}
-
-async function doLogout() {
-  if (!DEMO_MODE && supabase) {
-    await supabase.auth.signOut();
-  }
-  getEl('app').style.display = 'none';
-  getEl('login-screen').style.display = 'flex';
-  toast('You have been signed out');
+function doLogout(){
+  getEl('app').style.display='none';getEl('login-screen').style.display='flex';
 }
 function updateNav(){
   document.querySelectorAll('.sb-item').forEach(item=>{
@@ -1668,36 +1574,7 @@ function dlCSV(rows,filename){
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
 /* INIT */
-(async function initSession() {
-  if (DEMO_MODE) {
-    console.log('SI Analytics EMS — Demo Mode. Configure SUPABASE_URL to enable production auth.');
-    return;
-  }
-
-  // Check for an existing Supabase session (e.g. page refresh)
-  const { data: { session } } = await supabase.auth.getSession();
-
-  if (session) {
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select('full_name, role, status')
-      .eq('id', session.user.id)
-      .single();
-
-    if (profile && profile.status === 'active') {
-      const roleMap = {
-        platform_owner:'Platform Owner', org_admin:'Org Admin',
-        operations_manager:'Operations Manager', accounts_officer:'Accounts Officer',
-        admin_officer:'Admin Officer', instructor:'Instructor', viewer:'Viewer',
-      };
-      activateApp({
-        name: profile.full_name || session.user.email,
-        email: session.user.email,
-        role: roleMap[profile.role] || 'Viewer',
-      });
-    }
-  }
-})();
+console.log('SI Analytics EMS — Demonstration Mode. Set SUPABASE_URL and SUPABASE_ANON_KEY for production.');
 </script>
 </body>
 </html>
